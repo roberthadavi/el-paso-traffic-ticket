@@ -92,6 +92,7 @@ async function extractQuote(env: Env, messages: Msg[]): Promise<Quote> {
   } catch (e) { console.error('quote extract failed', (e as Error).message); }
   return q;
 }
+function quoteTotal(q: Quote): number | null { return q.court ? ticketPrice(q.court, { extras: q.extras, warrant: q.warrant, cdl: q.cdl }) * q.tickets : null; }
 function quoteLine(q: Quote): string {
   if (!q.court) return 'QUOTE STATUS: court not known yet — ask who issued the ticket before quoting. Do not state a total yet.';
   const c = court(q.court);
@@ -241,8 +242,8 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
   const encoder = new TextEncoder();
   let aiStream: ReadableStream<Uint8Array> | null = null;
   let fallbackText = '';
+  const q = await quoteP; const quote = quoteLine(q); const quoteTot = quoteTotal(q);
   try {
-    const quote = quoteLine(await quoteP);
     const r = await env.AI.run(CHAT_MODEL, { messages: [{ role: 'system', content: `${SYSTEM}\n\n${quote}` }, ...messages], stream: true, max_tokens: 340, temperature: 0.3 });
     if (r instanceof ReadableStream) aiStream = r; else fallbackText = r?.response ?? '';
   } catch (e) {
@@ -252,7 +253,7 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
 
   const out = new ReadableStream<Uint8Array>({
     async start(controller) {
-      controller.enqueue(encoder.encode(sse({ lead, leadSent: sent })));
+      controller.enqueue(encoder.encode(sse({ lead, leadSent: sent, quote: quoteTot == null ? null : { total: Number(quoteTot.toFixed(2)), ...q } })));
       if (aiStream) {
         // Workers AI streams SSE lines: data: {"response":"..."} … data: [DONE]
         const reader = aiStream.getReader();
