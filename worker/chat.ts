@@ -74,8 +74,32 @@ const EXTRACT_SYSTEM = `Extract the website visitor's contact details from the c
 const QUOTE_SYSTEM = `From the chat, extract the visitor's ticket facts as JSON only: {"court": one of ["el-paso-municipal","jp","horizon-city","socorro","anthony","san-elizario","clint","vinton"] or null, "tickets": number of separate tickets (default 1), "extras": number of EXTRA violations written on the same ticket beyond the first (2 violations on one ticket = 1 extra; default 0), "warrant": true if a warrant exists on the ticket, "cdl": true if the visitor holds a commercial driver's license}. Court mapping: El Paso Police / EPPD / "city of El Paso" → el-paso-municipal; Sheriff, DPS, state trooper, constable → jp; Horizon City police → horizon-city; Socorro → socorro; Anthony → anthony; San Elizario → san-elizario; Clint → clint; Vinton → vinton. Use only what the VISITOR said; null/0/false when not stated.`;
 
 type Quote = { court: CourtId | null; tickets: number; extras: number; warrant: boolean; cdl: boolean };
+const NUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5 };
+const num = (w: string) => NUM[w.toLowerCase()] ?? Number(w);
+// Deterministic read of the visitor's own words; the small model only fills gaps.
+function quoteFromText(userText: string): Partial<Quote> {
+  const t = userText.toLowerCase();
+  const q: Partial<Quote> = {};
+  if (/\b(sheriff|deputy|dps|trooper|constable|state police|highway patrol|justice of the peace|\bjp\b|precinct)/.test(t)) q.court = 'jp';
+  else if (/\b(horizon)/.test(t)) q.court = 'horizon-city';
+  else if (/\bsocorro\b/.test(t)) q.court = 'socorro';
+  else if (/\bsan eli/.test(t)) q.court = 'san-elizario';
+  else if (/\bclint\b/.test(t)) q.court = 'clint';
+  else if (/\banthony\b/.test(t)) q.court = 'anthony';
+  else if (/\bvinton\b/.test(t)) q.court = 'vinton';
+  else if (/\b(el paso police|eppd|\bepd\b|city police|municipal|city of el paso|downtown court|overland|policía de el paso|policia de el paso)/.test(t)) q.court = 'el-paso-municipal';
+  if (/\b(warrant|orden de arresto|orden de aprehensión|orden de aprehension)\b/.test(t) && !/\b(no|don't|dont|not|sin|without)\s+(have\s+)?(a\s+)?warrant/.test(t)) q.warrant = true;
+  if (/\b(cdl|commercial (driver'?s? )?licen[cs]e|licencia comercial|drive a (truck|semi|18.wheeler)|trucker)\b/.test(t)) q.cdl = true;
+  const mv = t.match(/\b(\d|one|two|three|four|five|dos|tres|cuatro|cinco)\s+(violations?|citations?|charges?|offen[cs]es|infracciones|cargos)\b/);
+  if (mv) { const n = num(mv[1]); if (n >= 1 && /\b(same|one|single|on (it|the ticket|this ticket)|misma|mismo)\b/.test(t) || n >= 2) q.extras = Math.max(0, n - 1); }
+  const mt = t.match(/\b(\d|two|three|four|five|dos|tres|cuatro|cinco)\s+(separate\s+|different\s+)?tickets\b/);
+  if (mt) { const n = num(mt[1]); if (n >= 2) q.tickets = n; }
+  return q;
+}
 async function extractQuote(env: Env, messages: Msg[]): Promise<Quote> {
   const q: Quote = { court: null, tickets: 1, extras: 0, warrant: false, cdl: false };
+  const userText = messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
+  const det = quoteFromText(userText);
   try {
     const r = await env.AI!.run(EXTRACT_MODEL, {
       messages: [{ role: 'system', content: QUOTE_SYSTEM }, { role: 'user', content: messages.slice(-16).map((m) => `${m.role === 'user' ? 'VISITOR' : 'ASSISTANT'}: ${m.content}`).join('\n') }],
@@ -83,13 +107,22 @@ async function extractQuote(env: Env, messages: Msg[]): Promise<Quote> {
       response_format: { type: 'json_schema', json_schema: { type: 'object', properties: { court: { type: ['string', 'null'] }, tickets: { type: 'integer' }, extras: { type: 'integer' }, warrant: { type: 'boolean' }, cdl: { type: 'boolean' } }, required: ['court', 'tickets', 'extras', 'warrant', 'cdl'] } },
     });
     const txt: string = typeof r === 'string' ? r : typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response ?? '');
-    const m = txt.match(/\{[\s\S]*\}/); if (!m) return q;
-    const j = JSON.parse(m[0]);
-    if (COURTS.some((c) => c.id === j.court)) q.court = j.court;
-    q.tickets = Math.min(MAX_TICKETS, Math.max(1, Number(j.tickets) || 1));
-    q.extras = Math.min(MAX_EXTRA_CITATIONS, Math.max(0, Number(j.extras) || 0));
-    q.warrant = j.warrant === true; q.cdl = j.cdl === true;
+    console.log('quote extract raw', txt.slice(0, 200));
+    const m = txt.match(/\{[\s\S]*\}/);
+    if (m) {
+      const j = JSON.parse(m[0]);
+      if (COURTS.some((c) => c.id === j.court)) q.court = j.court;
+      q.tickets = Math.min(MAX_TICKETS, Math.max(1, Number(j.tickets) || 1));
+      q.extras = Math.min(MAX_EXTRA_CITATIONS, Math.max(0, Number(j.extras) || 0));
+      q.warrant = j.warrant === true; q.cdl = j.cdl === true;
+    }
   } catch (e) { console.error('quote extract failed', (e as Error).message); }
+  // the visitor's literal words win over the model
+  if (det.court) q.court = det.court;
+  if (det.warrant) q.warrant = true;
+  if (det.cdl) q.cdl = true;
+  if (det.extras != null) q.extras = Math.min(MAX_EXTRA_CITATIONS, det.extras);
+  if (det.tickets) q.tickets = Math.min(MAX_TICKETS, det.tickets);
   return q;
 }
 function quoteTotal(q: Quote): number | null { return q.court ? ticketPrice(q.court, { extras: q.extras, warrant: q.warrant, cdl: q.cdl }) * q.tickets : null; }
