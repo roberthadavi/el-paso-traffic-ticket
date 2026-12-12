@@ -99,7 +99,9 @@ function quoteFromText(userText: string): Partial<Quote> {
 async function extractQuote(env: Env, messages: Msg[]): Promise<Quote> {
   const q: Quote = { court: null, tickets: 1, extras: 0, warrant: false, cdl: false };
   const userText = messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
-  const det = quoteFromText(userText);
+  const users = messages.filter((m) => m.role === 'user').map((m) => m.content);
+  const det = { ...quoteFromText(userText), ...Object.fromEntries(Object.entries(quoteFromText(users[users.length - 1] ?? '')).filter(([, v]) => v !== undefined)) };
+  if (/\b(no|without|sin) (a )?(warrant|orden)/i.test(users[users.length - 1] ?? '')) det.warrant = false;
   try {
     const r = await env.AI!.run(EXTRACT_MODEL, {
       messages: [{ role: 'system', content: QUOTE_SYSTEM }, { role: 'user', content: messages.slice(-16).map((m) => `${m.role === 'user' ? 'VISITOR' : 'ASSISTANT'}: ${m.content}`).join('\n') }],
@@ -119,7 +121,7 @@ async function extractQuote(env: Env, messages: Msg[]): Promise<Quote> {
   } catch (e) { console.error('quote extract failed', (e as Error).message); }
   // the visitor's literal words win over the model
   if (det.court) q.court = det.court;
-  if (det.warrant) q.warrant = true;
+  if (det.warrant != null) q.warrant = det.warrant;
   if (det.cdl) q.cdl = true;
   if (det.extras != null) q.extras = Math.min(MAX_EXTRA_CITATIONS, det.extras);
   if (det.tickets) q.tickets = Math.min(MAX_TICKETS, det.tickets);
