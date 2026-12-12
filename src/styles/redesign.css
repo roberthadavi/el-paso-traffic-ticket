@@ -87,11 +87,14 @@ a.r-mega-colhead { color: var(--r-red); }
 }
 @media (max-width: 380px) { .r-text span { display: none; } .r-text { width: 44px; padding: 0; } }
 
+button.r-btn { font: inherit; cursor: pointer; }
+.r-side-card button.r-btn { width: 100%; }
+
 /* ---- sticky mobile bar + Chuy offset ---- */
 .r-stickybar { display: none; }
 @media (max-width: 960px) {
   .r-stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--r-line); font-family: Raleway, sans-serif; font-weight: 800; font-size: 14px; }
-  .r-stickybar a { flex: 1; text-align: center; padding: 13px 6px; border: 2px solid var(--r-ink); color: var(--r-ink); border-radius: 12px; text-decoration: none; min-height: 44px; box-sizing: border-box; }
+  .r-stickybar a, .r-stickybar button { flex: 1; font: inherit; background: #fff; cursor: pointer; text-align: center; padding: 13px 6px; border: 2px solid var(--r-ink); color: var(--r-ink); border-radius: 12px; text-decoration: none; min-height: 44px; box-sizing: border-box; }
   .r-stickybar a.is-red { flex: 1.6; background: var(--r-red); border-color: var(--r-red); color: #fff; }
   body { padding-bottom: 76px; }
   .chuy { bottom: 84px; }

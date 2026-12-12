@@ -86,7 +86,7 @@ const sideLinks = related.length ? related : siblings.slice(0, 4).map((s) => ({ 
         {price && <span class="r-side-fee">{price}</span>}
         {!price && cta !== 'consult' && <span class="r-side-fee">from $59</span>}
         <a class="r-btn r-btn-red" href={ctaBtn.href}>{cta === 'consult' ? 'Request a consultation' : 'Hire online'}</a>
-        <a class="r-btn r-btn-outline" href={`sms:${SITE.textPhoneE164}`} aria-label={`Text a photo of your ticket to ${SITE.textPhone}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f44336" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Text a photo of the ticket</a>
+        <button type="button" class="r-btn r-btn-outline r-text" data-chuy-open data-chuy-q={`I have a question about ${c.h1.replace(/ Lawyer.*$/, "")} in El Paso. What would it cost and what happens next?`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><circle cx="9" cy="14" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.3" fill="currentColor" stroke="none"/><path d="M12 8V4M8 4h8"/></svg>Ask the virtual assistant</button>
       </div>
       {sideLinks.length > 0 && <div class="r-side-card r-side-links"><h3>Related</h3>{sideLinks.map((r) => <a href={r.href}>{r.name} →</a>)}</div>}
       <div class="r-side-author"><i aria-hidden="true"></i><div><strong>Robert A. Navar</strong><span>Attorney · Licensed in Texas 2005</span><a href="/attorney/robert-navar/">About the attorney</a></div></div>

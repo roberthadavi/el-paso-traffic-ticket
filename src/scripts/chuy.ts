@@ -12,7 +12,13 @@
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ } };
   let busy = false;
 
-  const GREETING = "Hi, I'm Chuy 👍 I help people in El Paso with traffic tickets and warrants. What's going on with yours? (Si prefieres, escríbeme en español.)";
+  const GREETING = "Hi, I'm Chuy, the firm's virtual assistant 👍 Tell me about your ticket or warrant and I'll give you the exact flat fee and get you started — it takes about 2 minutes. (Si prefieres, escríbeme en español.)";
+  const CTA: Record<string, { href: string; label: string; sub: string }> = {
+    HIRE: { href: '/fight-my-ticket/', label: 'Hire online now', sub: 'About 2 minutes · secure checkout' },
+    LOOKUP: { href: '/traffic-tickets-and-warrants-lookup-form/', label: 'Free ticket & warrant check', sub: 'The office looks it up and texts you' },
+    CALL: { href: `tel:${phone}`, label: `Call ${phone}`, sub: 'Mon–Fri 7:30–6:30 · Sat 9–4 · Hablo español' },
+  };
+  const MARK = /\n?\s*\[\[(HIRE|LOOKUP|CALL)\]\]\s*/g;
 
   // Render helpers — plain text, with URLs and phone turned into links.
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -20,13 +26,15 @@
     .replace(/https?:\/\/[^\s<)]+/g, (u) => { const clean = u.replace(/[.,!?]+$/, ''); const path = clean.replace(/^https?:\/\/elpasotrafficticket\.com/, '') || '/'; const tail = u.slice(clean.length); const label = path.replace(/\/$/, '').split('/').pop()?.replace(/-/g, ' ') || 'elpasotrafficticket.com'; return `<a href="${path}">${label}</a>${tail}`; })
     .replace(/\b(915)[-. ](\d{3})[-. ](\d{4})\b/g, (m) => `<a href="tel:${m.replace(/\D/g, '')}">${m}</a>`)
     .replace(/\n/g, '<br>');
+  const ctaHtml = (s: string) => { const found = new Set<string>(); s.replace(MARK, (_, k) => { found.add(k); return ''; }); return [...found].map((k) => { const c = CTA[k]; return `<a class="chuy-cta" data-cta="${k}" href="${c.href}"><b>${c.label}</b><small>${c.sub}</small></a>`; }).join(''); };
+  const renderAssistant = (s: string) => linkify(s.replace(MARK, '').trim()) + ctaHtml(s);
   const bubble = (role: 'user' | 'assistant', html: string) => {
     const el = document.createElement('div'); el.className = `chuy-msg chuy-${role}`; el.innerHTML = html; log.appendChild(el); log.scrollTop = log.scrollHeight; return el;
   };
   const render = () => {
     log.innerHTML = '';
     if (!state.messages.length) bubble('assistant', linkify(GREETING));
-    state.messages.forEach((m) => bubble(m.role, m.role === 'user' ? esc(m.content) : linkify(m.content)));
+    state.messages.forEach((m) => bubble(m.role, m.role === 'user' ? esc(m.content) : renderAssistant(m.content)));
     chips.hidden = state.messages.length > 0;
   };
 
@@ -35,7 +43,13 @@
     panel.hidden = !open; launch.setAttribute('aria-expanded', String(open)); root.classList.toggle('is-open', open); document.body.classList.toggle('chuy-open', open);
     if (open) { render(); setTimeout(() => input.focus(), 50); }
   };
-  launch.addEventListener('click', () => setOpen(panel.hidden));
+  launch.addEventListener('click', () => setOpen(panel.hidden === true));
+  document.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest('[data-chuy-open]') as HTMLElement | null;
+    if (t) { e.preventDefault(); setOpen(true); const q = t.dataset.chuyQ; if (q && !state.messages.length) send(q); return; }
+    const cta = (e.target as HTMLElement).closest('a.chuy-cta[data-cta="HIRE"]');
+    if (cta) { try { navigator.sendBeacon('/api/chat/transcript', new Blob([JSON.stringify({ event: 'hire-click', messages: state.messages.slice(-40), lead: state.lead, page: location.pathname })], { type: 'application/json' })); } catch { /* ignore */ } }
+  });
   closeBtn.addEventListener('click', () => setOpen(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
 
@@ -60,14 +74,14 @@
           try {
             const j = JSON.parse(p);
             if (j.lead) { state.lead = j.lead; state.leadSent = !!j.leadSent; save(); }
-            if (j.t) { reply += j.t; typing.innerHTML = linkify(reply); log.scrollTop = log.scrollHeight; }
+            if (j.t) { reply += j.t; typing.innerHTML = renderAssistant(reply); log.scrollTop = log.scrollHeight; }
           } catch { /* partial */ }
         }
       }
       if (!reply) throw new Error('empty');
     } catch (e) {
       reply = (e as Error).message === 'rate' ? `Whoa, that's a lot of messages 👍 Give me a minute — or just call us at ${phone}.` : `Sorry, I lost my connection for a second. Try again, or call/text us at ${phone}.`;
-      typing.innerHTML = linkify(reply);
+      typing.innerHTML = renderAssistant(reply);
     }
     state.messages.push({ role: 'assistant', content: reply }); save();
     busy = false; input.focus();
