@@ -85,6 +85,8 @@ a.r-mega-colhead { color: var(--r-red); }
   .r-text svg { color: #fff; }
   .r-text span { display: inline; }
 }
+.r-lbl-short { display: none; }
+@media (max-width: 600px) { .r-lbl-long { display: none; } .r-lbl-short { display: inline; } }
 @media (max-width: 380px) { .r-text span { display: none; } .r-text { width: 44px; padding: 0; } }
 
 button.r-btn { font: inherit; cursor: pointer; }
