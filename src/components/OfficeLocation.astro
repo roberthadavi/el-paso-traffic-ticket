@@ -11,7 +11,7 @@ const maps = 'https://www.google.com/maps/place/11860+Vista+Del+Sol+Dr+%23119,+E
     <p>El Paso Traffic Ticket Firm is listed on the lobby directory at <strong>The Mission</strong>, {SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}. Easy access from Loop 375 and I-10.</p>
     <dl class="r-office-facts">
       <dt>Address</dt><dd><a href={maps} target="_blank" rel="noopener">{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}</a></dd>
-      <dt>Hours</dt><dd>Monday – Friday · Se habla español · Call or text any time; the office replies during business hours</dd>
+      <dt>Hours</dt><dd>{SITE.hoursText} · Se habla español · Text a ticket any time</dd>
       <dt>Call</dt><dd><a href={`tel:${SITE.phone}`}>{SITE.phone}</a></dd>
       <dt>Text a ticket</dt><dd><a href={`sms:${SITE.textPhoneE164}`}>{SITE.textPhone}</a></dd>
     </dl>

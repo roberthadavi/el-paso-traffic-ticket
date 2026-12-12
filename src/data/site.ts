@@ -1,6 +1,11 @@
 export const SITE = {
   name: 'El Paso Traffic Ticket Firm',
-  legalName: 'El Paso Traffic Ticket Firm – Attorney Robert Navar',
+  legalName: 'El Paso Traffic Ticket Firm - Attorney Robert Navar',
+  hoursText: 'Mon–Fri 7:30 AM–6:30 PM · Sat 9 AM–4 PM',
+  openingHours: [
+    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '07:30', closes: '18:30' },
+    { days: ['Saturday'], opens: '09:00', closes: '16:00' },
+  ],
   attorney: 'Robert Navar',
   url: 'https://elpasotrafficticket.com',
   phone: '915-503-1600',

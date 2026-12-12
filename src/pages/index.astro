@@ -141,7 +141,7 @@ const fee = (id: string) => `$${COURTS.find((c) => c.id === id)!.first}`;
         <div class="r-side-card">
           <h3>Serving El Paso County</h3>
           <p>El Paso, Canutillo, Horizon City, Socorro, San Elizario, Clint, Anthony and Vinton, TX, plus Fort Bliss — traffic tickets and Class C misdemeanors in every municipal and Justice of the Peace court in the county.</p>
-          <p><strong>El Paso Traffic Ticket Firm – Attorney Robert Navar</strong><br />{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}<br /><a href={`tel:${SITE.phone}`}>{SITE.phone}</a> · text a ticket: <a href={`sms:${SITE.textPhoneE164}`}>{SITE.textPhone}</a></p>
+          <p><strong>{SITE.legalName}</strong><br />{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}<br /><a href={`tel:${SITE.phone}`}>{SITE.phone}</a> · text a ticket: <a href={`sms:${SITE.textPhoneE164}`}>{SITE.textPhone}</a></p>
         </div>
       </aside>
     </div>

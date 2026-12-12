@@ -30,7 +30,7 @@ const path = Astro.url.pathname;
 <header class="r-header" id="r-header">
   <div class="r-topbar">
     <div class="r-wrap r-topbar-in">
-      <div class="r-topbar-left"><span>{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}</span><span class="r-topbar-sep">Mon–Fri · Se habla español</span></div>
+      <div class="r-topbar-left"><span>{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}</span><span class="r-topbar-sep">{SITE.hoursText} · Se habla español</span></div>
       <div class="r-lang" role="group" aria-label="Language">
         <span class="r-lang-label">Language</span>
         <button type="button" class="r-lang-btn is-on" data-lang="en" aria-pressed="true">EN</button>

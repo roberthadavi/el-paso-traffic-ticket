@@ -34,6 +34,8 @@ const org = {
   address: { '@type': 'PostalAddress', streetAddress: SITE.address.street, addressLocality: SITE.address.city, addressRegion: SITE.address.state, postalCode: SITE.address.zip, addressCountry: 'US' },
   geo: { '@type': 'GeoCoordinates', latitude: SITE.geo.lat, longitude: SITE.geo.lng },
   areaServed: SITE.areaServed.map((n) => ({ '@type': 'City', name: n })),
+  openingHoursSpecification: SITE.openingHours.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes })),
+  hasMap: 'https://maps.google.com/maps?cid=4565922412461410031',
   sameAs: SITE.sameAs,
   founder: { '@type': 'Person', name: SITE.attorney, jobTitle: 'Attorney' },
   knowsLanguage: ['en', 'es'],
