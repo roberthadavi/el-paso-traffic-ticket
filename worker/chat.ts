@@ -113,6 +113,14 @@ async function extractLead(env: Env, messages: Msg[], prev: Lead): Promise<Lead>
     const lead0 = last.trim().replace(/^(my name is|i am|i'm|me llamo|soy|this is|it's)\s+/i, '').split(/[,\n]|\s(?=\d)|\s(?=\S+@)/)[0]?.trim() ?? '';
     if (/^[a-záéíóúñü' .-]{2,40}$/i.test(lead0) && lead0.split(/\s+/).length <= 4) lead.name = lead0.replace(/\b\w/g, (c) => c.toUpperCase());
   }
+  if (!lead.name && (lead.phone || lead.email)) {
+    // "ok fine. Marco Delgado 915-555-0147" / "it's Ana Ruiz, ana@x.com" → the alphabetic words next to the contact detail
+    const stripped = last.replace(EMAIL_RE, ' ').replace(PHONE_RE, ' ').replace(DOB_RE, ' ')
+      .replace(/\b(ok|okay|fine|yes|yeah|sure|sí|si|bueno|dale|it's|its|my name is|i am|i'm|me llamo|soy|this is|name|phone|email|number|and|is|here|you go|va|claro)\b/gi, ' ')
+      .replace(/[^a-záéíóúñü' -]/gi, ' ').replace(/\s+/g, ' ').trim();
+    const words = stripped.split(' ').filter((w) => w.length > 1);
+    if (words.length >= 1 && words.length <= 4 && words.every((w) => /^[a-záéíóúñü'-]+$/i.test(w))) lead.name = words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  }
   if (!lead.name && !hint && !lead.phone && !lead.email) return lead;
   try {
     const r = await env.AI!.run(EXTRACT_MODEL, {
