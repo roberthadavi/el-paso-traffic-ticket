@@ -324,3 +324,14 @@ a.r-mega-colhead { color: var(--r-red); }
   .r-office-photos .is-portrait { display: none; }
   .r-lookup-photo { max-width: 100%; }
 }
+
+/* homepage long-form copy (preserves pre-redesign ranking content) */
+.r-home-copy-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 44px; align-items: start; }
+.r-home-copy h3 { font-size: 20px; margin: 26px 0 8px; }
+.r-home-copy p { color: #444; line-height: 1.7; margin: 0 0 12px; }
+.r-home-copy p a { color: var(--r-red); font-weight: 600; }
+.r-home-copy-side { display: grid; gap: 18px; position: sticky; top: 96px; }
+.r-list { margin: 0; padding-left: 18px; line-height: 1.8; }
+.r-list a { color: var(--r-ink); }
+.r-list a:hover { color: var(--r-red); }
+@media (max-width: 960px) { .r-home-copy-grid { grid-template-columns: 1fr; } .r-home-copy-side { position: static; } }

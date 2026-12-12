@@ -108,6 +108,45 @@ const fee = (id: string) => `$${COURTS.find((c) => c.id === id)!.first}`;
     <Fragment set:html={reviews} />
   </section>
 
+  <section class="r-wrap r-section r-home-copy">
+    <div class="r-home-copy-grid">
+      <div>
+        <span class="r-kicker">El Paso Traffic Ticket Attorney</span>
+        <h2 class="r-h2">Traffic ticket dismissals and warrants are the core of this practice</h2>
+        <p>Attorney Robert A. Navar has built his law office around fighting traffic citations in El Paso and the surrounding areas. Speeding ticket, red light, no insurance, no driver's license, school zone, CDL violation — whatever the citation, the office has handled it before, and in many cases it is resolved without the client ever going to court. Call <a href={`tel:${SITE.phone}`}>{SITE.phone}</a> and the office will evaluate the citation and lay out the options so you can choose the best course of action. All consultations are free.</p>
+        <h3>Paying the ticket makes it a conviction</h3>
+        <p>Most people get a speeding ticket and want to forget about it. Please don't — a traffic violation in Texas is a Class C misdemeanor, and paying the fine is a guilty plea that goes on your driving record. Many people intend to pay or go to court later, but life gets busy. Old tickets don't just disappear: a missed appearance date turns into a warrant for your arrest, and from there it can mean higher insurance premiums lasting years, a hold on your license renewal or vehicle registration, and a suspension or loss of your driver's license. Let the El Paso Traffic Ticket Firm team handle it instead — save time, money and the risk of jail time.</p>
+        <h3>Warrant lawyer for traffic tickets</h3>
+        <p>If you think you may have an active warrant, call an experienced El Paso traffic ticket attorney today, or use the <a href="/traffic-tickets-and-warrants-lookup-form/">free ticket and warrant check</a>. Attorney Navar files with the court to have the warrant recalled so you can renew your license or register your vehicle — the process is fast, and one of the office's bilingual staff can answer your questions in English or Spanish. When searching for warrant lawyers in El Paso, get all the facts: an attorney who "guarantees" an outcome is a red flag. This office commits to fighting for a favorable result, not to promises it cannot keep. <a href="/warrants/">How traffic warrants are recalled →</a></p>
+        <h3>Defensive driving or legal help?</h3>
+        <p>You might be eligible to take a Texas-approved driver safety course to dismiss a single violation. That is not always the best option — even if you qualify, talk to a traffic ticket attorney before you commit, because the course can be used only once in 12 months and the citation still must be handled correctly with the court. <a href="/courts/deferred-adjudication-defensive-driving/">Deferred disposition and defensive driving in El Paso →</a></p>
+      </div>
+      <aside class="r-home-copy-side">
+        <div class="r-side-card">
+          <h3>Attorney Robert Navar also defends</h3>
+          <ul class="r-list">
+            <li><a href="/traffic-tickets/speeding-ticket/">Speeding tickets</a></li>
+            <li><a href="/traffic-tickets/red-light-stop-sign-ticket/">Red light and stop sign citations (non-camera)</a></li>
+            <li><a href="/traffic-tickets/no-insurance-ticket/">Financial responsibility / no insurance tickets</a></li>
+            <li><a href="/traffic-tickets/no-drivers-license-ticket/">No driver's license tickets</a></li>
+            <li><a href="/traffic-tickets/cdl-ticket/">CDL and commercial driver citations</a></li>
+            <li><a href="/traffic-tickets/dps-state-trooper-ticket/">Texas State Trooper (DPS) violations</a></li>
+            <li><a href="/traffic-tickets/school-zone-speeding/">Speeding in a school zone</a></li>
+            <li><a href="/traffic-tickets/class-c-misdemeanors/">Code A restrictions / driving without corrective lenses</a></li>
+            <li><a href="/warrants/failure-to-appear/">Failure to appear warrants</a></li>
+            <li><a href="/warrants/traffic-warrant-recall/">Traffic warrant recall</a></li>
+            <li><a href="/drivers-license/occupational-drivers-license/">Occupational driver's license</a></li>
+          </ul>
+        </div>
+        <div class="r-side-card">
+          <h3>Serving El Paso County</h3>
+          <p>El Paso, Canutillo, Horizon City, Socorro, San Elizario, Clint, Anthony and Vinton, TX, plus Fort Bliss — traffic tickets and Class C misdemeanors in every municipal and Justice of the Peace court in the county.</p>
+          <p><strong>El Paso Traffic Ticket Firm – Attorney Robert Navar</strong><br />{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}<br /><a href={`tel:${SITE.phone}`}>{SITE.phone}</a> · text a ticket: <a href={`sms:${SITE.textPhoneE164}`}>{SITE.textPhone}</a></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <section class="r-wrap r-section r-attorney">
     <div class="r-attorney-photo" role="img" aria-label="Attorney Robert A. Navar"><Placeholder label="Portrait of Attorney Robert A. Navar (staff photo)" /></div>
     <div>
