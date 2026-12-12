@@ -1,27 +1,34 @@
-// Pricing carried over from the live "Fight My Ticket" checkout form (WP-FSQM form #6), Oct 2026.
-export type CourtId = 'el-paso-municipal' | 'jp' | 'horizon-city' | 'socorro' | 'anthony' | 'san-elizario' | 'clint';
+// Pricing mirrors the TTT Forms checkout used on /fight-my-ticket/ (admin.trafficfirm.org, site profile elpasotrafficticket.com,
+// read Dec 2026 from api.php?r=widget_config). Per-ticket formula, same as the form:
+//   price = base + (cdl ? CDL_ADDON : 0) + extras * EXTRA_ADDON + (warrant ? WARRANT_ADDON : 0)
+// Every additional ticket is priced the same way (no second-ticket discount).
+export type CourtId = 'el-paso-municipal' | 'jp' | 'horizon-city' | 'socorro' | 'anthony' | 'san-elizario' | 'clint' | 'vinton';
 
 export interface Court {
   id: CourtId;
   name: string;
-  first: number;      // price for the first ticket
-  additional: number; // price for the 2nd, 3rd… ticket
-  extraFirst: number; // per extra citation on the first ticket
-  extraAdditional: number; // per extra citation on 2nd+ tickets
+  base: number;        // per ticket
+  inCheckout: boolean; // listed in the TTT checkout; otherwise the office quotes
 }
 
 export const COURTS: Court[] = [
-  { id: 'el-paso-municipal', name: 'El Paso Municipal',      first: 59, additional: 49, extraFirst: 20, extraAdditional: 10 },
-  { id: 'jp',                name: 'Justice of the Peace',   first: 69, additional: 59, extraFirst: 20, extraAdditional: 20 },
-  { id: 'horizon-city',      name: 'Horizon City Municipal', first: 69, additional: 59, extraFirst: 10, extraAdditional: 20 },
-  { id: 'socorro',           name: 'Socorro Municipal',      first: 69, additional: 69, extraFirst: 20, extraAdditional: 20 },
-  { id: 'anthony',           name: 'Anthony Municipal',      first: 69, additional: 59, extraFirst: 10, extraAdditional: 20 },
-  { id: 'san-elizario',      name: 'San Elizario Municipal', first: 69, additional: 59, extraFirst: 30, extraAdditional: 20 },
-  { id: 'clint',             name: 'Clint Municipal',        first: 69, additional: 59, extraFirst: 10, extraAdditional: 20 },
+  { id: 'el-paso-municipal', name: 'El Paso Municipal', base: 59.98, inCheckout: true },
+  { id: 'jp', name: 'Justice of the Peace', base: 69.98, inCheckout: true },
+  { id: 'horizon-city', name: 'Horizon City Municipal', base: 69.98, inCheckout: true },
+  { id: 'socorro', name: 'Socorro Municipal', base: 69.98, inCheckout: true },
+  { id: 'anthony', name: 'Anthony Municipal', base: 69.98, inCheckout: true },
+  { id: 'san-elizario', name: 'San Elizario Municipal', base: 69.98, inCheckout: false },
+  { id: 'clint', name: 'Clint Municipal', base: 69.98, inCheckout: false },
+  { id: 'vinton', name: 'Vinton Municipal', base: 69.98, inCheckout: false },
 ];
 
-export const WARRANT_FIRST = 35;
-export const WARRANT_ADDITIONAL = 20;
+export const EXTRA_ADDON = 22.98;   // each additional violation written on the same stop
+export const WARRANT_ADDON = 34.98; // per ticket that has a warrant
+export const CDL_ADDON = 34.98;     // per ticket, CDL holders
 export const MAX_TICKETS = 5;
 export const MAX_EXTRA_CITATIONS = 10;
-export const MAX_WARRANTS = 10;
+
+export const usd = (n: number) => `$${n.toFixed(2)}`;
+export const court = (id: CourtId) => COURTS.find((c) => c.id === id)!;
+export const ticketPrice = (id: CourtId, opts: { extras?: number; warrant?: boolean; cdl?: boolean } = {}) =>
+  court(id).base + (opts.extras || 0) * EXTRA_ADDON + (opts.warrant ? WARRANT_ADDON : 0) + (opts.cdl ? CDL_ADDON : 0);

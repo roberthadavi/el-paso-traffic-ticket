@@ -72,11 +72,11 @@ export const SERVICES: ServiceMeta[] = [
   S('warrants', 'failure-to-appear', 'Failure to Appear Defense', 'Failure to appear defense'),
   S('warrants', 'omni-hold-removal', 'OMNI Hold Removal', 'OMNI hold removal (license renewal block)'),
   // Courts & outcomes (7)
-  S('courts', 'el-paso-municipal-court', 'El Paso Municipal Court', 'El Paso Municipal Court representation', '$59'),
-  S('courts', 'el-paso-county-justice-of-the-peace', 'El Paso County Justice of the Peace Courts', 'El Paso County Justice of the Peace representation', '$69'),
-  S('courts', 'horizon-city-municipal-court', 'Horizon City Municipal Court', 'Horizon City Municipal Court representation', '$69'),
-  S('courts', 'socorro-municipal-court', 'Socorro Municipal Court', 'Socorro Municipal Court representation', '$69'),
-  S('courts', 'san-elizario-clint-anthony-vinton-municipal-courts', 'San Elizario, Clint, Anthony & Vinton Municipal Courts', 'San Elizario / Clint / Anthony / Vinton municipal court representation', '$69'),
+  S('courts', 'el-paso-municipal-court', 'El Paso Municipal Court', 'El Paso Municipal Court representation', '$59.98'),
+  S('courts', 'el-paso-county-justice-of-the-peace', 'El Paso County Justice of the Peace Courts', 'El Paso County Justice of the Peace representation', '$69.98'),
+  S('courts', 'horizon-city-municipal-court', 'Horizon City Municipal Court', 'Horizon City Municipal Court representation', '$69.98'),
+  S('courts', 'socorro-municipal-court', 'Socorro Municipal Court', 'Socorro Municipal Court representation', '$69.98'),
+  S('courts', 'san-elizario-clint-anthony-vinton-municipal-courts', 'San Elizario, Clint, Anthony & Vinton Municipal Courts', 'San Elizario / Clint / Anthony / Vinton municipal court representation', '$69.98'),
   S('courts', 'ticket-dismissal', 'Traffic Ticket Dismissal', 'Ticket dismissal'),
   S('courts', 'deferred-adjudication-defensive-driving', 'Deferred Adjudication & Defensive Driving', 'Deferred adjudication & defensive driving (keep it off your record)'),
   // Licenses (1)

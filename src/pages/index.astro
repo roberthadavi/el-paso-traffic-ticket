@@ -4,11 +4,11 @@ import LookupForm from '../components/LookupForm.astro';
 import Placeholder from '../components/Placeholder.astro';
 import OfficePhoto from '../components/OfficePhoto.astro';
 import { SITE } from '../data/site';
-import { COURTS } from '../data/pricing';
+import { court, usd, WARRANT_ADDON } from '../data/pricing';
 import reviews from '../legacy/trustindex-widget.html?raw';
 const title = 'Traffic Ticket Lawyer El Paso, TX | Robert Navar';
-const description = "El Paso traffic ticket attorney Robert Navar handles tickets and warrants in Municipal, JP, Horizon City and Socorro courts. Flat fees from $59; hire online.";
-const fee = (id: string) => `$${COURTS.find((c) => c.id === id)!.first}`;
+const description = "El Paso traffic ticket attorney Robert Navar handles tickets and warrants in Municipal, JP, Horizon City and Socorro courts. Flat fees from $59.98; hire online.";
+const fee = (id: Parameters<typeof court>[0]) => usd(court(id).base);
 ---
 <Base prefix="single_page" bodyClass="home r-page" title={title} description={description} path="/">
 <main class="r-home" id="main">
@@ -34,7 +34,7 @@ const fee = (id: string) => `$${COURTS.find((c) => c.id === id)!.first}`;
     <div><strong>No court appearance</strong><span>in many traffic cases — the attorney appears for you</span></div>
     <div><strong>Flat, posted fees</strong><span>{fee('el-paso-municipal')} Municipal · {fee('jp')} JP &amp; area courts</span></div>
     <div><strong>Every El Paso County court</strong><span>Municipal, 8 JP precincts, Horizon City, Socorro, valley towns</span></div>
-    <div><strong>Warrants handled</strong><span>recall through the court, without an arrest</span></div>
+    <div><strong>Warrants handled</strong><span>recall through the court, without an arrest — {usd(WARRANT_ADDON)} add-on</span></div>
   </div></section>
 
   <section class="r-wrap r-section">

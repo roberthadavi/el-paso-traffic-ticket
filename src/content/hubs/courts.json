@@ -1,13 +1,13 @@
 {
   "title": "El Paso County Traffic Courts | Municipal, JP & City Courts",
-  "metaDescription": "Find which El Paso court has your ticket by the agency on the citation, where each court is, and our flat fee there: $59 Municipal, $69 JP and city courts.",
+  "metaDescription": "Find which El Paso court has your ticket by the agency on the citation, where each court is, and our flat fee there: $59.98 Municipal, $69.98 JP and city.",
   "h1": "El Paso County Court Ticket Lawyer — El Paso, TX",
-  "intro": "Traffic tickets in El Paso County are spread across the City of El Paso's municipal court, eight county Justice of the Peace offices, and the municipal courts of Horizon City, Socorro, San Elizario, Clint, Anthony and Vinton. Attorney Robert Navar appears in all of them for a flat fee: $59 in El Paso Municipal Court, $69 everywhere else.",
+  "intro": "Traffic tickets in El Paso County are spread across the City of El Paso's municipal court, eight county Justice of the Peace offices, and the municipal courts of Horizon City, Socorro, San Elizario, Clint, Anthony and Vinton. Attorney Robert Navar appears in all of them for a flat fee: $59.98 in El Paso Municipal Court, $69.98 everywhere else.",
   "summaryHeading": "The agency on your citation decides the court. Start there.",
   "summary": [
     "<b>El Paso Police Department</b> citations go to <a href=\"/courts/el-paso-municipal-court/\">El Paso Municipal Court</a>, 810 E. Overland Ave. El Paso County's rule for everyone else: a citation \"by an agency OTHER THAN the El Paso Police Department\" goes to the <a href=\"/courts/el-paso-county-justice-of-the-peace/\">JP precinct</a> the officer noted on the ticket.",
     "Horizon City, Socorro, San Elizario, Clint, Anthony and Vinton police file in their own <b>city courts</b>, each with its own address and hours.",
-    "Our flat fee is <b>$59</b> per ticket in El Paso Municipal Court and <b>$69</b> in every JP and city court. Extra citations from the same stop are discounted add-ons.",
+    "Our flat fee is <b>$59.98</b> per ticket in El Paso Municipal Court and <b>$69.98</b> in every JP and city court. Extra citations from the same stop are $22.98 add-ons.",
     "In every court: look for a <a href=\"/courts/ticket-dismissal/\">dismissal</a> first, then ask for <a href=\"/courts/deferred-adjudication-defensive-driving/\">deferred disposition or a driving safety course</a> where the judge allows it. <a href=\"/fight-my-ticket/\">Hire online</a> and we file the appearance."
   ],
   "cta": "fight",
@@ -103,8 +103,8 @@
     {
       "heading": "Our Flat Fee in Each El Paso County Court",
       "paragraphs": [
-        "<p>A ticket in El Paso Municipal Court is a flat <b>$59</b>. A ticket in any El Paso County JP precinct, in Horizon City or Socorro Municipal Court, or in the San Elizario, Clint, Anthony and Vinton courts is <b>$69</b>. The difference reflects the drive and the less frequent dockets, not a different defense.</p>",
-        "<p>Additional citations from the same stop are discounted add-ons of $10 to $30 each. An existing warrant is $35 for the first and $20 for each additional one, recalled as part of the same engagement; see the <a href=\"/warrants/\">warrants hub</a>. Court costs and any deferral or course fee are set by the court. The consultation is free, and the fee is flat. <a href=\"/fight-my-ticket/\">Hire online</a> in about two minutes.</p>"
+        "<p>A ticket in El Paso Municipal Court is a flat <b>$59.98</b>. A ticket in any El Paso County JP precinct, in Horizon City or Socorro Municipal Court, or in the San Elizario, Clint, Anthony and Vinton courts is <b>$69.98</b>. The difference reflects the drive and the less frequent dockets, not a different defense.</p>",
+        "<p>Additional citations from the same stop are $22.98 each. An existing warrant is $34.98 per ticket that has a warrant, recalled as part of the same engagement; see the <a href=\"/warrants/\">warrants hub</a>. Court costs and any deferral or course fee are set by the court. The consultation is free, and the fee is flat. <a href=\"/fight-my-ticket/\">Hire online</a> in about two minutes.</p>"
       ]
     },
     {
@@ -132,7 +132,7 @@
       "a": "<p>The agency on the citation tells you: El Paso Police means Municipal Court; Sheriff, DPS or constable means the JP precinct written on the ticket; a city police department means that city's municipal court. Lost the ticket? The <a href=\"/traffic-tickets-and-warrants-lookup-form/\">free lookup</a> finds it.</p>"
     },
     {
-      "q": "Why is the fee $59 in Municipal Court but $69 in the others?",
+      "q": "Why is the fee $59.98 in Municipal Court but $69.98 in the others?",
       "a": "<p>El Paso Municipal Court is downtown and holds dockets every weekday. The JP precincts and the city courts are farther out and hear cases less often, so each case takes more time. The defense itself is the same.</p>"
     },
     {
@@ -152,6 +152,6 @@
   "next": {
     "slug": "el-paso-municipal-court",
     "label": "Next step: the busiest court in the county",
-    "blurb": "Most El Paso tickets land in Municipal Court on Overland Avenue — see how its docket works and why the $59 fee covers everything."
+    "blurb": "Most El Paso tickets land in Municipal Court on Overland Avenue — see how its docket works and why the $59.98 fee covers everything."
   }
 }

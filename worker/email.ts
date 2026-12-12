@@ -9,7 +9,6 @@ export interface Env {
   LEAD_TO_EMAIL?: string;
   LEAD_FROM_EMAIL?: string;       // must be on a domain onboarded in Email Sending
   LEAD_FROM_NAME?: string;
-  STRIPE_SECRET_KEY?: string;
 }
 
 const DEFAULT_TO = 'help@elpasotrafficticket.com';
