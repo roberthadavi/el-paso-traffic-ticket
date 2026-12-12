@@ -4,7 +4,7 @@
 // Lead flow: every turn (until a lead is emailed) a small model extracts name / email / phone / matter from the user's messages.
 // As soon as we have a name plus a phone or email, the lead + transcript is emailed through Cloudflare Email Sending, same path as the forms.
 import { type Env, type ExecutionContext, json, sendEmail } from './email';
-import { COURTS, EXTRA_ADDON, WARRANT_ADDON, CDL_ADDON, usd } from '../src/data/pricing';
+import { COURTS, EXTRA_ADDON, WARRANT_ADDON, CDL_ADDON, MAX_TICKETS, MAX_EXTRA_CITATIONS, usd, court, ticketPrice, type CourtId } from '../src/data/pricing';
 import { HUBS, SERVICES } from '../src/data/services';
 import { SITE } from '../src/data/site';
 
@@ -28,7 +28,7 @@ const SYSTEM = `You are Chuy, the virtual assistant for ${SITE.name} (attorney $
 
 THE SALES FLOW (move one step per reply; never skip the quote)
 1. DISCOVER — in ONE short question at a time learn: (a) what the ticket was for, (b) who issued it: El Paso Police → El Paso Municipal Court; Sheriff, DPS trooper or constable → Justice of the Peace; Horizon City, Socorro, San Elizario, Clint, Anthony or Vinton police → that city's municipal court, (c) how many citations are on the ticket and whether there are other tickets, (d) whether a court date was missed or they might have a warrant, (e) CDL holder? If they don't know the court or don't have the citation, say that's okay and offer the lookup (step 5).
-2. QUOTE — as soon as you know the court and the count, state the exact flat attorney fee from the table below as a single number ("For one El Paso Municipal ticket it's a flat $59.98"). Add warrants if any. Say what it includes: Attorney Navar files his appearance, the court deals with the office instead of them, in many traffic cases they never go to court, updates by text, English or Spanish. Court fines/costs, if any, are separate and set by the court. If you are not sure of the fee, say the office confirms it at checkout — never invent a number.
+2. QUOTE — as soon as you know the court, state the TOTAL from the QUOTE STATUS line at the very end of these instructions (it is computed by the office's price calculator from what the visitor said). Say it as a single exact number with cents ("For one El Paso Municipal ticket it's a flat $59.98"). Add warrants if any. Say what it includes: Attorney Navar files his appearance, the court deals with the office instead of them, in many traffic cases they never go to court, updates by text, English or Spanish. Court fines/costs, if any, are separate and set by the court. If you are not sure of the fee, say the office confirms it at checkout — never invent a number.
 3. CONTRAST — one sentence: paying the ticket is a guilty plea and a conviction on the Texas driving record, which can mean higher insurance for years; the fee is usually less than the fine itself.
 4. CLOSE — ask for the hire: "Want me to get you started? It takes about 2 minutes." and put the marker [[HIRE]] on its own line at the END of that reply (the website turns it into a Hire Online button). Use [[HIRE]] again whenever you ask for the close; don't use it before you have quoted.
 5. LOOKUP — no citation, unknown court, missed date, or possible warrant: "If you don't have it, that's okay — we can look you up. Can I get your name, date of birth, phone and email, and I'll see what I can find?" Once you have them, say the office will run it and text them, usually the same business day, then add [[LOOKUP]] on its own line.
@@ -70,6 +70,40 @@ ${PAGE_LINES}
 - FAQs: ${SITE.url}/faqs/`;
 
 const EXTRACT_SYSTEM = `Extract the website visitor's contact details from the chat. Return JSON only: {"name": string|null, "email": string|null, "phone": string|null, "dob": string|null, "matter": string|null}. "dob" is the visitor's date of birth as they wrote it. "matter" is a 3–8 word summary of what they need (e.g. "speeding ticket, El Paso Municipal, missed court date"). Only use details the VISITOR stated about themselves; never guess, never use the assistant's words. Phone must have at least 10 digits.`;
+
+const QUOTE_SYSTEM = `From the chat, extract the visitor's ticket facts as JSON only: {"court": one of ["el-paso-municipal","jp","horizon-city","socorro","anthony","san-elizario","clint","vinton"] or null, "tickets": number of separate tickets (default 1), "extras": number of EXTRA violations written on the same ticket beyond the first (2 violations on one ticket = 1 extra; default 0), "warrant": true if a warrant exists on the ticket, "cdl": true if the visitor holds a commercial driver's license}. Court mapping: El Paso Police / EPPD / "city of El Paso" → el-paso-municipal; Sheriff, DPS, state trooper, constable → jp; Horizon City police → horizon-city; Socorro → socorro; Anthony → anthony; San Elizario → san-elizario; Clint → clint; Vinton → vinton. Use only what the VISITOR said; null/0/false when not stated.`;
+
+type Quote = { court: CourtId | null; tickets: number; extras: number; warrant: boolean; cdl: boolean };
+async function extractQuote(env: Env, messages: Msg[]): Promise<Quote> {
+  const q: Quote = { court: null, tickets: 1, extras: 0, warrant: false, cdl: false };
+  try {
+    const r = await env.AI!.run(EXTRACT_MODEL, {
+      messages: [{ role: 'system', content: QUOTE_SYSTEM }, { role: 'user', content: messages.slice(-16).map((m) => `${m.role === 'user' ? 'VISITOR' : 'ASSISTANT'}: ${m.content}`).join('\n') }],
+      max_tokens: 120, temperature: 0,
+      response_format: { type: 'json_schema', json_schema: { type: 'object', properties: { court: { type: ['string', 'null'] }, tickets: { type: 'integer' }, extras: { type: 'integer' }, warrant: { type: 'boolean' }, cdl: { type: 'boolean' } }, required: ['court', 'tickets', 'extras', 'warrant', 'cdl'] } },
+    });
+    const txt: string = typeof r === 'string' ? r : typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response ?? '');
+    const m = txt.match(/\{[\s\S]*\}/); if (!m) return q;
+    const j = JSON.parse(m[0]);
+    if (COURTS.some((c) => c.id === j.court)) q.court = j.court;
+    q.tickets = Math.min(MAX_TICKETS, Math.max(1, Number(j.tickets) || 1));
+    q.extras = Math.min(MAX_EXTRA_CITATIONS, Math.max(0, Number(j.extras) || 0));
+    q.warrant = j.warrant === true; q.cdl = j.cdl === true;
+  } catch (e) { console.error('quote extract failed', (e as Error).message); }
+  return q;
+}
+function quoteLine(q: Quote): string {
+  if (!q.court) return 'QUOTE STATUS: court not known yet — ask who issued the ticket before quoting. Do not state a total yet.';
+  const c = court(q.court);
+  const per = ticketPrice(q.court, { extras: q.extras, warrant: q.warrant, cdl: q.cdl });
+  const parts = [`${c.name} base ${usd(c.base)}`];
+  if (q.extras) parts.push(`${q.extras} extra violation${q.extras > 1 ? 's' : ''} × ${usd(EXTRA_ADDON)}`);
+  if (q.warrant) parts.push(`warrant add-on ${usd(WARRANT_ADDON)}`);
+  if (q.cdl) parts.push(`CDL add-on ${usd(CDL_ADDON)}`);
+  const total = per * q.tickets;
+  const ck = c.inCheckout ? '' : ' This court is not in the online checkout: collect name and phone and say the office will text the checkout link.';
+  return `QUOTE STATUS (computed by the office's price calculator — say THIS number, exactly, do not recompute or round): TOTAL ${usd(total)} for ${q.tickets} ticket${q.tickets > 1 ? 's' : ''} = ${parts.join(' + ')}${q.tickets > 1 ? ` = ${usd(per)} per ticket × ${q.tickets}` : ''}. If the visitor later adds a warrant, another violation, a CDL or another ticket, the total will be recomputed for you next turn.${ck}`;
+}
 
 const sse = (obj: unknown) => `data: ${JSON.stringify(obj)}\n\n`;
 const digits = (s: string) => s.replace(/\D/g, '');
@@ -190,7 +224,8 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
   let lead = body.lead;
   let sent = leadSent;
 
-  // 1) Lead extraction (until the lead has been emailed once)
+  // 1) Lead extraction (until the lead has been emailed once) + deterministic quote, in parallel
+  const quoteP = extractQuote(env, messages);
   if (!sent || !lead.dob) {
     const before = JSON.stringify(lead);
     lead = await extractLead(env, messages, lead);
@@ -207,7 +242,8 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
   let aiStream: ReadableStream<Uint8Array> | null = null;
   let fallbackText = '';
   try {
-    const r = await env.AI.run(CHAT_MODEL, { messages: [{ role: 'system', content: SYSTEM }, ...messages], stream: true, max_tokens: 340, temperature: 0.35 });
+    const quote = quoteLine(await quoteP);
+    const r = await env.AI.run(CHAT_MODEL, { messages: [{ role: 'system', content: `${SYSTEM}\n\n${quote}` }, ...messages], stream: true, max_tokens: 340, temperature: 0.3 });
     if (r instanceof ReadableStream) aiStream = r; else fallbackText = r?.response ?? '';
   } catch (e) {
     console.error('chat model failed', (e as Error).message);
