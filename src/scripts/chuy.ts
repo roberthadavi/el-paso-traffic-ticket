@@ -13,7 +13,7 @@ import { renderCheckout, type Quote } from './chuy-checkout';
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ } };
   let busy = false;
 
-  const GREETING = "Hi, I'm Chuy, the firm's virtual assistant 👍 Tell me about your ticket or warrant and I'll give you the exact flat fee and get you started — it takes about 2 minutes. (Si prefieres, escríbeme en español.)";
+  const GREETING = "Hi, I'm Chuy 👍 I can tell you the exact flat fee for your ticket or warrant and get Attorney Navar on it right here in about 2 minutes. What's your first name, and what was the ticket for? (Si prefieres, escríbeme en español.)";
   const CTA: Record<string, { href: string; label: string; sub: string }> = {
     HIRE: { href: '/fight-my-ticket/', label: 'Hire online now', sub: 'About 2 minutes · secure checkout' },
     LOOKUP: { href: '/traffic-tickets-and-warrants-lookup-form/', label: 'Free ticket & warrant check', sub: 'The office looks it up and texts you' },
