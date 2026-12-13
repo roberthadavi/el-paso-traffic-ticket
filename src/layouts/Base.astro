@@ -3,6 +3,7 @@ import Header from '../components/Header.astro';
 import Chuy from '../components/Chuy.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../data/site';
+import { ADS } from '../data/ads';
 import '../styles/site.css';
 import '../styles/redesign.css';
 
@@ -69,6 +70,9 @@ const webpage = { '@context': 'https://schema.org', '@type': pageType, '@id': `$
     <link rel="stylesheet" href="/css/inline.css" />
     <link rel="stylesheet" href="/css/trustindex.css" />
         <script type="application/ld+json" set:html={JSON.stringify([org, website, webpage, ...jsonLd])} />
+    <!-- Google Ads tag + website call tracking -->
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ADS.id}`}></script>
+    <script is:inline set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${ADS.id}',{allow_enhanced_conversions:true});gtag('config','${ADS.id}/${ADS.phone.label}',{phone_conversion_number:'${ADS.phone.number}'});`} />
   </head>
   <body class={bodyClass || "page-template page-template-elementor_header_footer page elementor-default elementor-template-full-width elementor-kit-5 elementor-page"} data-link="type-2" data-prefix={prefix} data-footer="type-1">
     <a class="skip-link" href="#content">Skip to content</a>
@@ -79,6 +83,7 @@ const webpage = { '@context': 'https://schema.org', '@type': pageType, '@id': `$
     <Footer />
     <Chuy />
     <script src="../scripts/site.ts"></script>
+    <script src="../scripts/ads.ts"></script>
     <script async src="https://cdn.trustindex.io/loader.js"></script>
     <div class="gtranslate_wrapper" id="gt-wrapper"></div>
     <script is:inline>window.gtranslateSettings = {"default_language":"en","languages":["en","es"],"url_structure":"none","flag_style":"2d","flag_size":32,"wrapper_selector":"#gt-wrapper","alt_flags":{"en":"usa","es":"mexico"},"horizontal_position":"left","vertical_position":"bottom","custom_css":"#gt-wrapper{display:none!important}","flags_location":"/legacy/gtranslate/flags/"};</script>

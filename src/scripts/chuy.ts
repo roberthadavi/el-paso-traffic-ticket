@@ -1,5 +1,6 @@
 // Chuy chat widget — talks to /api/chat (SSE). Conversation + captured lead persist in sessionStorage across pages.
 import { renderCheckout, type Quote } from './chuy-checkout';
+import { conv } from './ads';
 (() => {
   const root = document.getElementById('chuy'); if (!root) return;
   const launch = document.getElementById('chuy-launch')!, panel = document.getElementById('chuy-panel')!, closeBtn = document.getElementById('chuy-close')!;
@@ -59,8 +60,10 @@ import { renderCheckout, type Quote } from './chuy-checkout';
   async function send(text: string) {
     text = text.trim(); if (!text || busy) return;
     busy = true; chips.hidden = true;
+    const firstMsg = !state.messages.some((m) => m.role === 'user');
     state.messages.push({ role: 'user', content: text }); save();
     bubble('user', esc(text));
+    if (firstMsg) conv('chat_start', { event_label: location.pathname }, 'chuy');
     const typing = bubble('assistant', '<span class="chuy-typing"><i></i><i></i><i></i></span>');
     let reply = '';
     try {
@@ -87,6 +90,7 @@ import { renderCheckout, type Quote } from './chuy-checkout';
       typing.innerHTML = renderAssistant(reply);
     }
     state.messages.push({ role: 'assistant', content: reply }); save();
+    if ((state.lookupTried || /\[\[LOOKUP\]\]/.test(reply)) && state.lead?.name && (state.lead?.dob || state.lead?.phone)) conv('lookup', { event_label: state.lookup?.ok ? 'chuy live lookup' : 'chuy lookup request' }, 'chuy');
     mountCheckouts();
     busy = false; input.focus();
   }

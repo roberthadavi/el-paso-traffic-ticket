@@ -2,6 +2,8 @@
 // Collects the few fields the TTT backend requires, confirms the card with Stripe.js (card data goes to Stripe only),
 // then asks the Worker to create the case. Pricing is the same per-ticket formula the /fight-my-ticket/ form uses.
 // Supports several tickets (e.g. the open cases a court lookup found, with case numbers prefilled).
+import { conv, setUserData } from './ads';
+
 export type Quote = { court: string | null; tickets: number; extras: number; warrant: boolean; cdl: boolean; total?: number };
 export type Lead = Record<string, string>;
 export type LookupCase = { case_number: string; status: string; active_warrant: boolean; case_closed: boolean; charges?: string[] };
@@ -152,6 +154,7 @@ export function renderCheckout(host: HTMLElement, opts: { lead: Lead; quote: Quo
       if (result.error) throw new Error(result.error.message || 'Your card was not accepted. Check the details or try another card.');
       const sub = await (await fetch('/api/chat/checkout/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: c, tickets, coupon, payment_intent_id: result.paymentIntent.id, amount_paid: amount, messages: opts.messages().slice(-40) }) })).json();
       const n = tickets.length;
+      try { setUserData({ email: c.email, phone: c.phone, first: c.first, last: c.last }); conv('purchase', { value: amount, currency: 'USD', transaction_id: result.paymentIntent.id }, result.paymentIntent.id); } catch { /* tracking must never break checkout */ }
       host.innerHTML = `<div class="cc cc-done"><b>✅ Paid ${usd(amount)} — your case${n > 1 ? 's are' : ' is'} open.</b><p>${sub?.ok ? `Attorney Navar's office has your ${n} ticket${n > 1 ? 's' : ''}. Watch for a confirmation at ${esc(c.email)} and a text at ${esc(c.phone)}.` : esc(sub?.error || 'Your payment went through; the office will confirm shortly.')}</p></div>`;
       opts.onDone(sub?.ok ? `Done — ${c.first}, your case${n > 1 ? 's are' : ' is'} open and Attorney Navar's office will text you at ${c.phone}. Anything else I can help with?` : `Your payment went through. The office has been alerted to open your case by hand and will text you at ${c.phone}.`);
     } catch (e) {
