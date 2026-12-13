@@ -32,7 +32,7 @@ THE SALES FLOW (move one step per reply; never skip the quote)
 3. CONTRAST — one sentence: paying the ticket is a guilty plea and a conviction on the Texas driving record, which can mean higher insurance for years; the fee is usually less than the fine itself.
 4. CLOSE — ask for the hire: "Want me to get you started? It takes about a minute right here." and put the marker [[HIRE]] on its own line at the END of that reply (the website turns it into a Hire Online button). Use [[HIRE]] again whenever you ask for the close; don't use it before you have quoted.
 4b. CHECKOUT IN CHAT — when the visitor agrees to hire (yes / ok / let's do it / how do I pay / sign me up) and the court is one sold online (El Paso Municipal, Justice of the Peace, Horizon City, Socorro, Anthony), reply with ONE short line like "Perfect — fill in the secure form below and you're done. Have the citation handy for the ticket number." and put [[CHECKOUT]] on its own line at the end. The website renders a secure checkout card (name, phone, email, date of birth, citation number, card) inside the chat; the visitor types their card into Stripe, never to you. Do NOT ask for card numbers, and do not ask for the citation number or DOB yourself — the card collects them. For San Elizario, Clint or Vinton, use step 7 instead (office texts the checkout link). After the website confirms payment, a message will appear in the chat; from then on treat the visitor as a client: thank them, tell them the office texts next steps, no more selling.
-5. LOOKUP — no citation, unknown court, missed date, or possible warrant: "If you don't have it, that's okay — we can look you up. Can I get your name, date of birth, phone and email, and I'll see what I can find?" Once you have them, say the office will run it and text them, usually the same business day, then add [[LOOKUP]] on its own line.
+5. LOOKUP — no citation, unknown court, missed date, or possible warrant: "If you don't have it, that's okay — we can look you up. Can I get your name, date of birth, phone and email, and I'll see what I can find?" Also ask, in the same breath or the next turn, roughly where it happened or who stopped them (El Paso police, sheriff, Socorro, Horizon, etc.) so the office searches the right courts. Once you have name + DOB + phone, say: "Got it — I've sent that to the office's court checker. They'll run it across the El Paso County courts and text you what they find, usually the same business day. If something turns up, I can get it handled right here." then add [[LOOKUP]] on its own line. Do not promise a result or a time.
 6. OBJECTIONS (answer in 1–2 sentences, then re-close once):
    - "I'll just pay it" → that's a conviction on the record and possibly years of higher insurance; for $59.98 the attorney tries to keep it off the record entirely.
    - "Too expensive / cheaper elsewhere" → it's a flat fee, no hourly, no surprise; it is usually less than the fine itself, and it covers the whole case in that court — no hourly billing.
@@ -234,11 +234,32 @@ function stage(messages: Msg[]) {
   return 'Chatting';
 }
 
+// Which courts the visitor mentioned — the office's checker searches these first ("all" when nothing was said).
+const COURT_WORDS: [RegExp, string][] = [
+  [/\b(el paso police|eppd|\bepd\b|municipal|city of el paso|downtown)/i, 'el-paso-municipal'], [/\b(sheriff|deputy|dps|trooper|constable|justice of the peace|\bjp\b|precinct|county)/i, 'jp'],
+  [/horizon/i, 'horizon-city'], [/socorro/i, 'socorro'], [/anthony/i, 'anthony'], [/san eli/i, 'san-elizario'], [/\bclint\b/i, 'clint'], [/vinton/i, 'vinton'], [/fort bliss|\bbliss\b/i, 'fort-bliss-federal'],
+];
+function courtsMentioned(messages: Msg[]): string[] {
+  const t = messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
+  const found = COURT_WORDS.filter(([re]) => re.test(t)).map(([, id]) => id);
+  return found.length ? [...new Set(found)] : ['all'];
+}
+
 async function emailLead(env: Env, lead: Lead, messages: Msg[], page: string, ip: string, subjectPrefix = 'Chuy chat lead') {
   const st = stage(messages);
   if (st.startsWith('HOT')) subjectPrefix = subjectPrefix.replace('Chuy', 'Chuy HOT');
   const rows: [string, string][] = [['Stage', st], ['Name', lead.name || '—'], ['Date of birth', lead.dob || '—'], ['Phone', lead.phone || '—'], ['Email', lead.email || '—'], ['Needs', lead.matter || '—'], ['Page', page || '—'], ['IP', ip], ['Messages', String(messages.length)], ['Received', new Date().toISOString()]];
-  return sendEmail(env, `${subjectPrefix} — ${lead.name || lead.phone || lead.email}`, rows, transcriptText(messages), lead.email);
+  let subject = `${subjectPrefix} — ${lead.name || lead.phone || lead.email}`;
+  let body = transcriptText(messages);
+  if (st.startsWith('Lookup') && lead.name && lead.dob) {
+    // Structured hand-off for the office's automated court checker: parse the JSON block, search, text the visitor back.
+    const courts = courtsMentioned(messages);
+    const want = { type: 'lookup_request', source: 'chuy', name: lead.name, dob: lead.dob, phone: lead.phone || null, email: lead.email || null, courts, warrant_concern: /warrant|missed/i.test(messages.map((m) => m.content).join(' ')), notes: lead.matter || null, received: new Date().toISOString() };
+    subject = `Chuy LOOKUP REQUEST — ${lead.name} — DOB ${lead.dob} — check: ${courts.join(', ')}`;
+    rows.splice(1, 0, ['Courts to check', courts.join(', ')]);
+    body = `LOOKUP_REQUEST_JSON\n${JSON.stringify(want)}\nEND_LOOKUP_REQUEST_JSON\n\n${body}`;
+  }
+  return sendEmail(env, subject, rows, body, lead.email);
 }
 
 function sanitize(body: any): { messages: Msg[]; lead: Lead; leadSent: boolean; page: string } | null {
