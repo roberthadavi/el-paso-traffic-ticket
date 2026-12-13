@@ -12,7 +12,7 @@ export interface Env {
   LEAD_FROM_NAME?: string;
 }
 
-const DEFAULT_TO = 'help@elpasotrafficticket.com';
+const DEFAULT_TO = 'help@trafficticketstexas.com';
 const DEFAULT_FROM = 'noreply@elpasotrafficticket.com';
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
