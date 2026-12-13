@@ -341,3 +341,10 @@ button.r-btn { font: inherit; cursor: pointer; }
 
 .r-text .r-lbl-short { display: none; }
 @media (max-width: 600px) { .r-text .r-lbl-long { display: none; } .r-text .r-lbl-short { display: inline; } }
+
+/* Fight My Ticket: form first, hero below */
+.r-checkout-top { padding: 28px var(--r-gutter) 0; max-width: 980px; }
+.r-checkout-top h1 { font-family: Raleway, sans-serif; font-weight: 800; font-size: clamp(26px, 3vw, 38px); line-height: 1.1; letter-spacing: -.6px; margin: 6px 0 0; }
+.r-checkout-top .r-crumbs { margin: 0; }
+.r-checkout { padding-top: 18px; }
+.r-svc-hero .r-hero-h2 { font-family: Raleway, sans-serif; font-weight: 800; font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -.6px; margin: 0 0 14px; color: #fff; }

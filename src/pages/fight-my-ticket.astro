@@ -7,17 +7,10 @@ const description = "Hire attorney Robert Navar for your El Paso traffic ticket 
 ---
 <Base prefix="single_page" bodyClass="r-page" title={title} description={description} path="/fight-my-ticket/">
   <main id="main" class="r-svc">
-    <section class="r-svc-hero r-checkout-hero">
-      <div class="r-wrap">
-        <div>
-          <ol class="r-crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><span aria-current="page">Fight My Ticket</span></li></ol>
-          <h1>Fight My Ticket — Hire Online</h1>
-          <p class="r-lead">Enter your citation and pay the flat attorney fee. Attorney Robert A. Navar files his appearance with the court, and the office confirms by text. Have the citation, your driver's license and your insurance card handy.</p>
-          <span class="r-reviewed">Questions first? Call <a href={`tel:${SITE.phone}`} style="color:#fff">{SITE.phone}</a> or text a photo of the ticket to <a href={`sms:${SITE.textPhoneE164}`} style="color:#fff">{SITE.textPhone}</a>.</span>
-        </div>
-        <OfficePhoto variant="hero" class="r-hero-aside-photo" src="/images/office/el-paso-traffic-ticket-firm-staff-reviewing-case.jpg" alt="El Paso Traffic Ticket Firm staff entering a client's citation at the Vista Del Sol office in El Paso, Texas" eager />
-      </div>
-    </section>
+    <div class="r-wrap r-checkout-top">
+      <ol class="r-crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><span aria-current="page">Fight My Ticket</span></li></ol>
+      <h1>Fight My Ticket — Hire Online</h1>
+    </div>
     <div class="r-wrap r-checkout">
       <div class="r-checkout-form">
         <script is:inline src="https://admin.trafficfirm.org/forms/v2/ttt-embed.js" async data-form="checkout"></script>
@@ -25,5 +18,15 @@ const description = "Hire attorney Robert Navar for your El Paso traffic ticket 
       </div>
       <p class="ept-form-note">Submitting this form does not create an attorney-client relationship until the office confirms it has your case, and does not stop any court deadline until that confirmation. Court fines and costs are separate from the attorney fee. See the <a href="/terms-of-use/">Terms of Use</a> and <a href="/privacy-policy/">Privacy Policy</a>.</p>
     </div>
+    <section class="r-svc-hero r-checkout-hero">
+      <div class="r-wrap">
+        <div>
+          <h2 class="r-hero-h2">Hire Attorney Navar Online</h2>
+          <p class="r-lead">Enter your citation and pay the flat attorney fee. Attorney Robert A. Navar files his appearance with the court, and the office confirms by text. Have the citation, your driver's license and your insurance card handy.</p>
+          <span class="r-reviewed">Questions first? Call <a href={`tel:${SITE.phone}`} style="color:#fff">{SITE.phone}</a> or text a photo of the ticket to <a href={`sms:${SITE.textPhoneE164}`} style="color:#fff">{SITE.textPhone}</a>.</span>
+        </div>
+        <OfficePhoto variant="hero" class="r-hero-aside-photo" src="/images/office/el-paso-traffic-ticket-firm-staff-reviewing-case.jpg" alt="El Paso Traffic Ticket Firm staff entering a client's citation at the Vista Del Sol office in El Paso, Texas" />
+      </div>
+    </section>
   </main>
 </Base>
