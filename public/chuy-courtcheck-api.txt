@@ -40,36 +40,46 @@ function chuy_charge_names(array $charges): array {
     $out = [];
     foreach ($charges as $c) {
         if (!is_array($c)) { if (is_string($c) && $c !== '') $out[] = $c; continue; }
-        foreach (['offense', 'description', 'charge', 'name', 'title', 'statute'] as $k) { if (!empty($c[$k]) && is_string($c[$k])) { $out[] = $c[$k]; break; } }
+        foreach (['detail', 'offense', 'description', 'charge', 'name', 'title', 'statute'] as $k) { if (!empty($c[$k]) && is_string($c[$k])) { $out[] = $c[$k]; break; } }
     }
     return array_values(array_unique($out));
 }
 
 set_time_limit(120);
+$INACTIVE = ['recalled', 'served', 'cleared', 'cancelled', 'canceled', 'quashed', 'withdrawn', 'satisfied', 'closed'];
+function chuy_active(array $warrants, array $inactive): bool {
+    foreach ($warrants as $w) { $st = strtolower((string)(is_array($w) ? ($w['status'] ?? '') : '')); $hit = false; foreach ($inactive as $i) if ($st !== '' && strpos($st, $i) !== false) $hit = true; if (!$hit) return true; }
+    return false;
+}
 try {
-    $res = chuy_lock(function () use ($citation, $last, $first, $dob, $license) {
+    $res = chuy_lock(function () use ($citation, $last, $first, $dob, $license, $INACTIVE) {
         $p = new Portal();
         $r = court_check($p, $citation, $last, $first, $dob, $license);
         $cases = [];
-        $list = $r['cases'] ?? [];
-        $truncated = false;
-        if (!$list && !empty($r['case_list'])) {
-            // List mode (many cases): pull the first few in full so Chuy can quote; flag the rest.
-            $links = $r['case_list']; $take = array_slice($links, 0, 5); $truncated = count($links) > 5;
-            foreach ($take as $l) { try { $list[] = $p->fullCase($l['case_id']); } catch (Throwable $e) { $list[] = ['case_id' => $l['case_id'], 'case_info' => ['case_number' => $l['case_number'] ?? ''], 'error' => $e->getMessage()]; } }
-        }
-        foreach ($list as $c) {
-            $info = $c['case_info'] ?? [];
-            $row = ['case_number' => (string)($info['case_number'] ?? ''), 'status' => (string)($info['status'] ?? ''), 'charges' => chuy_charge_names($c['charges'] ?? []), 'error' => $c['error'] ?? null];
-            if (empty($c['error']) && !empty($c['case_id'])) {
-                try { $w = $p->warrantCheck((string)$c['case_id']); $row += ['active_warrant' => (bool)($w['active_warrant'] ?? false), 'fta' => (bool)($w['fta'] ?? false), 'went_to_court' => (bool)($w['went_to_court'] ?? false), 'balance_due' => (float)($w['balance_due'] ?? 0), 'case_closed' => (bool)($w['case_closed'] ?? false), 'disposition' => (string)($w['disposition'] ?? '')]; }
-                catch (Throwable $e) { $row['warrant_check_error'] = $e->getMessage(); }
+        if (!empty($r['case_list'])) {
+            // List mode (many matches): the tool already warrant-checked every non-closed case. Fast, no extra portal calls.
+            foreach ($r['case_list'] as $l) {
+                $w = is_array($l['warrant'] ?? null) ? $l['warrant'] : [];
+                $note = (string)($l['note'] ?? '');
+                $cases[] = ['case_number' => (string)($l['case_number'] ?? ''), 'status' => $note, 'style' => (string)($l['style'] ?? ''), 'case_closed' => stripos($note, 'closed') === 0,
+                    'charges' => [], 'active_warrant' => (bool)($w['active'] ?? false), 'warrant_checked' => (bool)($w['checked'] ?? false), 'warrant_detail' => (string)($w['detail'] ?? ''), 'mode' => 'list'];
             }
-            $cases[] = $row;
+            return ['cases' => $cases, 'mode' => 'list'];
         }
-        return ['cases' => $cases, 'truncated' => $truncated];
+        foreach (($r['cases'] ?? []) as $c) {
+            $info = $c['case_info'] ?? [];
+            $status = (string)($info['status'] ?? '');
+            $fta = ($info['fta_hold_date'] ?? '') !== '';
+            foreach (($c['hearings'] ?? []) as $h) if (is_array($h) && !empty($h['fta'])) $fta = true;
+            $bal = (float)str_replace(',', '', (string)(($c['balance']['case_total'] ?? '0') ?: '0'));
+            $cases[] = ['case_number' => (string)($info['case_number'] ?? ''), 'status' => $status, 'style' => (string)($info['style'] ?? ''), 'case_closed' => stripos($status, 'closed') === 0,
+                'charges' => chuy_charge_names($c['charges'] ?? []), 'active_warrant' => chuy_active($c['warrants'] ?? [], $INACTIVE), 'warrant_checked' => true, 'warrant_count' => count($c['warrants'] ?? []),
+                'fta' => $fta, 'balance_due' => $bal, 'error' => $c['error'] ?? null, 'mode' => 'detail'];
+        }
+        return ['cases' => $cases, 'mode' => 'detail'];
     });
-    echo json_encode(['ok' => true, 'court' => 'El Paso Municipal', 'found' => count($res['cases']), 'cases' => $res['cases'], 'truncated' => $res['truncated'], 'checked_at' => gmdate('c')], JSON_UNESCAPED_SLASHES);
+    $open = array_values(array_filter($res['cases'], fn($c) => !$c['case_closed']));
+    echo json_encode(['ok' => true, 'court' => 'El Paso Municipal', 'found' => count($res['cases']), 'open' => count($open), 'with_warrant' => count(array_filter($open, fn($c) => $c['active_warrant'])), 'mode' => $res['mode'], 'cases' => $res['cases'], 'checked_at' => gmdate('c')], JSON_UNESCAPED_SLASHES);
 } catch (Throwable $e) {
     http_response_code(502);
     echo json_encode(['ok' => false, 'error' => 'portal: ' . $e->getMessage()]);
