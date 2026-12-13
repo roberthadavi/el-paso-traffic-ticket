@@ -228,3 +228,8 @@ body.chuy-open #callnowbutton { display: none !important; }
 .cc * { box-sizing: border-box; }
 .cc-grid { grid-template-columns: 1fr 1fr; }
 .cc input, .cc select { width: 100%; }
+.cc-ticket { margin-top: 10px; padding: 10px; border: 1.5px solid #e6e6e6; border-radius: 10px; background: #fafafa; }
+.cc-ticket-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
+.cc-rm { font: inherit; font-size: 12px; color: #b3261e; background: none; border: 0; cursor: pointer; text-decoration: underline; }
+.cc-add { display: inline-block; margin-top: 8px; font: inherit; font-size: 13px; font-weight: 600; color: #1a1a1a; background: #fff; border: 1.5px dashed #bbb; border-radius: 9px; padding: 7px 10px; cursor: pointer; }
+.cc-add[hidden] { display: none; }

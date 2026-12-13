@@ -7,6 +7,7 @@ export interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   EMAIL: SendEmailBinding;        // Cloudflare Email Sending binding
   LEAD_TO_EMAIL?: string;
+  COURTCHECK_KEY?: string;      // secret: same value as ~/.chuy_api_key on check.trafficfirm.org
   LEAD_FROM_EMAIL?: string;       // must be on a domain onboarded in Email Sending
   LEAD_FROM_NAME?: string;
 }

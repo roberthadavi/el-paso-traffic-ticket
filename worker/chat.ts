@@ -4,6 +4,7 @@
 // Lead flow: every turn (until a lead is emailed) a small model extracts name / email / phone / matter from the user's messages.
 // As soon as we have a name plus a phone or email, the lead + transcript is emailed through Cloudflare Email Sending, same path as the forms.
 import { type Env, type ExecutionContext, json, sendEmail } from './email';
+import { courtLookup, lookupLine, type Lookup } from './courtcheck';
 import { COURTS, EXTRA_ADDON, WARRANT_ADDON, CDL_ADDON, MAX_TICKETS, MAX_EXTRA_CITATIONS, usd, court, ticketPrice, type CourtId } from '../src/data/pricing';
 import { HUBS, SERVICES } from '../src/data/services';
 import { SITE } from '../src/data/site';
@@ -128,6 +129,14 @@ async function extractQuote(env: Env, messages: Msg[]): Promise<Quote> {
   if (det.extras != null) q.extras = Math.min(MAX_EXTRA_CITATIONS, det.extras);
   if (det.tickets) q.tickets = Math.min(MAX_TICKETS, det.tickets);
   return q;
+}
+function lookupTotal(l: Lookup, cdl: boolean): number {
+  return l.cases.filter((c) => !c.case_closed).slice(0, MAX_TICKETS).reduce((n, c) => n + ticketPrice('el-paso-municipal', { warrant: c.active_warrant, cdl }), 0);
+}
+function quoteLineFromLookup(l: Lookup, cdl: boolean): string {
+  const open = l.cases.filter((c) => !c.case_closed).slice(0, MAX_TICKETS);
+  const parts = open.map((c) => `${c.case_number}: ${usd(ticketPrice('el-paso-municipal', { warrant: c.active_warrant, cdl }))}${c.active_warrant ? ' (incl. warrant add-on)' : ''}`);
+  return `QUOTE STATUS (computed from the court lookup — say THIS number exactly): TOTAL ${usd(lookupTotal(l, cdl))} for ${open.length} El Paso Municipal ticket${open.length > 1 ? 's' : ''} = ${parts.join(' + ')}${cdl ? ' (CDL add-on included)' : ''}.`;
 }
 function quoteTotal(q: Quote): number | null { return q.court ? ticketPrice(q.court, { extras: q.extras, warrant: q.warrant, cdl: q.cdl }) * q.tickets : null; }
 function quoteLine(q: Quote): string {
@@ -262,14 +271,15 @@ async function emailLead(env: Env, lead: Lead, messages: Msg[], page: string, ip
   return sendEmail(env, subject, rows, body, lead.email);
 }
 
-function sanitize(body: any): { messages: Msg[]; lead: Lead; leadSent: boolean; page: string } | null {
+function sanitize(body: any): { messages: Msg[]; lead: Lead; leadSent: boolean; page: string; lookup: Lookup | null; lookupTried: boolean } | null {
   if (!body || !Array.isArray(body.messages)) return null;
   const messages: Msg[] = body.messages
     .filter((m: any) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .slice(-MAX_TURNS)
     .map((m: any) => ({ role: m.role, content: m.content.trim().slice(0, MAX_MSG_CHARS) }));
   if (!messages.length || messages[messages.length - 1].role !== 'user') return null;
-  return { messages, lead: cleanLead(body.lead || {}, {}), leadSent: body.leadSent === true, page: String(body.page || '').slice(0, 200) };
+  const lk = body.lookup && typeof body.lookup === 'object' && typeof body.lookup.checked_at === 'string' ? (body.lookup as Lookup) : null;
+  return { messages, lead: cleanLead(body.lead || {}, {}), leadSent: body.leadSent === true, page: String(body.page || '').slice(0, 200), lookup: lk, lookupTried: body.lookupTried === true };
 }
 
 export async function handleChat(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -285,6 +295,8 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
   const { messages, leadSent, page } = body;
   let lead = body.lead;
   let sent = leadSent;
+  let lookup: Lookup | null = body.lookup;
+  let lookupTried = body.lookupTried;
 
   // 1) Lead extraction (until the lead has been emailed once) + deterministic quote, in parallel
   const quoteP = extractQuote(env, messages);
@@ -299,13 +311,25 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
     }
   }
 
+  // 1b) Live court lookup — once, when the visitor has given name + DOB in a lookup-type conversation (no ticket in hand / warrant worry).
+  const wantsLookup = /\[\[LOOKUP\]\]|look (you|them|it) up|court checker|date of birth/i.test(messages.filter((m) => m.role === 'assistant').map((m) => m.content).join('\n')) || /warrant|don't have (the|my) (ticket|citation)|no paperwork|lost (the|my) ticket/i.test(messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n'));
+  if (!lookup && !lookupTried && wantsLookup && lead.name && lead.dob && env.COURTCHECK_KEY) {
+    lookupTried = true;
+    lookup = await courtLookup(env.COURTCHECK_KEY, lead.name, lead.dob);
+    if (!lookup.ok) console.error('court lookup failed', lookup.error);
+    if (sent) ctx.waitUntil(emailLead(env, lead, messages, page, ip, lookup.ok ? `Chuy LOOKUP RESULT — ${lookup.open} open / ${lookup.with_warrant} warrant(s)` : 'Chuy lookup — checker unavailable'));
+  }
+
   // 2) Streamed answer
   const encoder = new TextEncoder();
   let aiStream: ReadableStream<Uint8Array> | null = null;
   let fallbackText = '';
-  const q = await quoteP; const quote = quoteLine(q); const quoteTot = quoteTotal(q);
+  let q = await quoteP;
+  if (lookup?.ok && lookup.open > 0) q = { ...q, court: 'el-paso-municipal', tickets: Math.min(MAX_TICKETS, lookup.open), extras: 0, warrant: lookup.with_warrant > 0 };
+  const quote = lookup?.ok && lookup.open > 0 ? quoteLineFromLookup(lookup, q.cdl) : quoteLine(q); const quoteTot = lookup?.ok && lookup.open > 0 ? lookupTotal(lookup, q.cdl) : quoteTotal(q);
+  const lkLine = lookupLine(lookup);
   try {
-    const r = await env.AI.run(CHAT_MODEL, { messages: [{ role: 'system', content: `${SYSTEM}\n\n${quote}` }, ...messages], stream: true, max_tokens: 340, temperature: 0.3 });
+    const r = await env.AI.run(CHAT_MODEL, { messages: [{ role: 'system', content: `${SYSTEM}\n\n${lkLine ? lkLine + '\n\n' : ''}${quote}` }, ...messages], stream: true, max_tokens: 380, temperature: 0.3 });
     if (r instanceof ReadableStream) aiStream = r; else fallbackText = r?.response ?? '';
   } catch (e) {
     console.error('chat model failed', (e as Error).message);
@@ -314,7 +338,7 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
 
   const out = new ReadableStream<Uint8Array>({
     async start(controller) {
-      controller.enqueue(encoder.encode(sse({ lead, leadSent: sent, quote: quoteTot == null ? null : { total: Number(quoteTot.toFixed(2)), ...q } })));
+      controller.enqueue(encoder.encode(sse({ lead, leadSent: sent, quote: quoteTot == null ? null : { total: Number(quoteTot.toFixed(2)), ...q }, lookup, lookupTried })));
       if (aiStream) {
         // Workers AI streams SSE lines: data: {"response":"..."} … data: [DONE]
         const reader = aiStream.getReader();
