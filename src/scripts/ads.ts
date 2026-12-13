@@ -45,7 +45,10 @@ window.addEventListener('message', (e) => {
   if (!d.tttFormSubmitted && !d.tttPurchase) return;
   const path = location.pathname;
   if (path.startsWith('/fight-my-ticket')) {
-    const v = d.tttPurchase?.value; const id = d.tttPurchase?.orderId;
+    // Only a paid checkout counts as a Purchase. The embed also posts tttFormSubmitted for "quote only" submissions,
+    // so we require the tttPurchase payload (value + Stripe PaymentIntent id) that checkout-embed.html sends after payment.
+    if (!d.tttPurchase) return;
+    const v = Number(d.tttPurchase.value) || undefined; const id = d.tttPurchase.orderId;
     conv('purchase', { currency: 'USD', ...(v ? { value: v } : {}), ...(id ? { transaction_id: id } : {}) }, id || 'ttt-' + Date.now());
   } else if (path.startsWith('/traffic-tickets-and-warrants-lookup-form')) {
     conv('lookup', { event_label: 'lookup form' }, 'form');
