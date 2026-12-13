@@ -1,11 +1,12 @@
 // Chuy chat widget — talks to /api/chat (SSE). Conversation + captured lead persist in sessionStorage across pages.
+import { renderCheckout, type Quote } from './chuy-checkout';
 (() => {
   const root = document.getElementById('chuy'); if (!root) return;
   const launch = document.getElementById('chuy-launch')!, panel = document.getElementById('chuy-panel')!, closeBtn = document.getElementById('chuy-close')!;
   const log = document.getElementById('chuy-log')!, chips = document.getElementById('chuy-chips')!, form = document.getElementById('chuy-form') as HTMLFormElement, input = document.getElementById('chuy-input') as HTMLInputElement;
   const phone = root.dataset.phone || '915-503-1600';
   type Msg = { role: 'user' | 'assistant'; content: string };
-  type State = { messages: Msg[]; lead: Record<string, string>; leadSent: boolean; open: boolean };
+  type State = { messages: Msg[]; lead: Record<string, string>; leadSent: boolean; open: boolean; quote?: Quote | null };
   const KEY = 'chuy-v1';
   const load = (): State => { try { return { messages: [], lead: {}, leadSent: false, open: false, ...JSON.parse(sessionStorage.getItem(KEY) || '{}') }; } catch { return { messages: [], lead: {}, leadSent: false, open: false }; } };
   const state = load();
@@ -18,7 +19,7 @@
     LOOKUP: { href: '/traffic-tickets-and-warrants-lookup-form/', label: 'Free ticket & warrant check', sub: 'The office looks it up and texts you' },
     CALL: { href: `tel:${phone}`, label: `Call ${phone}`, sub: 'Mon–Fri 7:30–6:30 · Sat 9–4 · Hablo español' },
   };
-  const MARK = /\n?\s*\[\[(HIRE|LOOKUP|CALL)\]\]\s*/g;
+  const MARK = /\n?\s*\[\[(HIRE|LOOKUP|CALL|CHECKOUT)\]\]\s*/g;
 
   // Render helpers — plain text, with URLs and phone turned into links.
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -26,7 +27,8 @@
     .replace(/https?:\/\/[^\s<)]+/g, (u) => { const clean = u.replace(/[.,!?]+$/, ''); const path = clean.replace(/^https?:\/\/elpasotrafficticket\.com/, '') || '/'; const tail = u.slice(clean.length); const label = path.replace(/\/$/, '').split('/').pop()?.replace(/-/g, ' ') || 'elpasotrafficticket.com'; return `<a href="${path}">${label}</a>${tail}`; })
     .replace(/\b(915)[-. ](\d{3})[-. ](\d{4})\b/g, (m) => `<a href="tel:${m.replace(/\D/g, '')}">${m}</a>`)
     .replace(/\n/g, '<br>');
-  const ctaHtml = (s: string) => { const found = new Set<string>(); s.replace(MARK, (_, k) => { found.add(k); return ''; }); return [...found].map((k) => { const c = CTA[k]; return `<a class="chuy-cta" data-cta="${k}" href="${c.href}"><b>${c.label}</b><small>${c.sub}</small></a>`; }).join(''); };
+  const ctaHtml = (s: string) => { const found = new Set<string>(); s.replace(MARK, (_, k) => { found.add(k); return ''; }); return [...found].map((k) => { if (k === 'CHECKOUT') return '<div class="chuy-checkout-slot"></div>'; const c = CTA[k]; return `<a class="chuy-cta" data-cta="${k}" href="${c.href}"><b>${c.label}</b><small>${c.sub}</small></a>`; }).join(''); };
+  const mountCheckouts = () => { log.querySelectorAll('.chuy-checkout-slot:empty').forEach((slot) => renderCheckout(slot as HTMLElement, { lead: state.lead, quote: state.quote || null, phone, messages: () => state.messages, onDone: (text) => { state.messages.push({ role: 'assistant', content: text }); save(); bubble('assistant', renderAssistant(text)); } })); };
   const renderAssistant = (s: string) => linkify(s.replace(MARK, '').trim()) + ctaHtml(s);
   const bubble = (role: 'user' | 'assistant', html: string) => {
     const el = document.createElement('div'); el.className = `chuy-msg chuy-${role}`; el.innerHTML = html; log.appendChild(el); log.scrollTop = log.scrollHeight; return el;
@@ -36,6 +38,7 @@
     if (!state.messages.length) bubble('assistant', linkify(GREETING));
     state.messages.forEach((m) => bubble(m.role, m.role === 'user' ? esc(m.content) : renderAssistant(m.content)));
     chips.hidden = state.messages.length > 0;
+    mountCheckouts();
   };
 
   const setOpen = (open: boolean) => {
@@ -73,7 +76,7 @@
           const p = line.slice(5).trim(); if (p === '[DONE]') continue;
           try {
             const j = JSON.parse(p);
-            if (j.lead) { state.lead = j.lead; state.leadSent = !!j.leadSent; save(); }
+            if (j.lead) { state.lead = j.lead; state.leadSent = !!j.leadSent; if ('quote' in j) state.quote = j.quote; save(); }
             if (j.t) { reply += j.t; typing.innerHTML = renderAssistant(reply); log.scrollTop = log.scrollHeight; }
           } catch { /* partial */ }
         }
@@ -84,6 +87,7 @@
       typing.innerHTML = renderAssistant(reply);
     }
     state.messages.push({ role: 'assistant', content: reply }); save();
+    mountCheckouts();
     busy = false; input.focus();
   }
 

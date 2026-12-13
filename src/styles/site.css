@@ -196,3 +196,29 @@ body.chuy-open #callnowbutton { display: none !important; }
 .chuy-cta:hover { background: #d32f2f; }
 .chuy-cta[data-cta="LOOKUP"], .chuy-cta[data-cta="CALL"] { background: #fff; color: #1a1a1a !important; border: 2px solid #1a1a1a; box-shadow: none; }
 .chuy-cta[data-cta="LOOKUP"]:hover, .chuy-cta[data-cta="CALL"]:hover { background: #f5f5f5; }
+/* Chuy in-chat checkout card */
+.chuy-checkout-slot { margin-top: 10px; }
+.cc { background: #fff; border: 1.5px solid #e6e6e6; border-radius: 14px; padding: 14px; color: #1a1a1a; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.cc-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
+.cc-head b { font-size: 15px; } .cc-head span { font-size: 12px; color: #666; }
+.cc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.cc label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; color: #444; }
+.cc input, .cc select { font: inherit; font-size: 15px; font-weight: 400; padding: 9px 10px; border: 1.5px solid #d9d9d9; border-radius: 9px; background: #fff; color: #1a1a1a; min-width: 0; }
+.cc input:focus, .cc select:focus { outline: none; border-color: #f44336; box-shadow: 0 0 0 3px rgba(244,67,54,.15); }
+.cc .cc-check { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; padding-top: 4px; }
+.cc .cc-check input { width: 18px; height: 18px; margin: 0; }
+.cc .cc-wide { grid-column: 1 / -1; }
+.cc-addr { margin-top: 10px; padding: 10px; border: 1.5px solid #f9d7d4; background: #fff7f6; border-radius: 10px; }
+.cc-addr > b { font-size: 13px; } .cc-addr > small { color: #777; } .cc-addr .cc-grid { margin-top: 8px; }
+.cc-sum { margin: 12px 0 6px; padding: 10px 12px; background: #f6f6f6; border-radius: 10px; font-size: 13px; }
+.cc-sum div { display: flex; justify-content: space-between; padding: 2px 0; } .cc-sum i { font-style: normal; font-weight: 600; }
+.cc-sum .cc-total { border-top: 1px solid #ddd; margin-top: 6px; padding-top: 6px; font-weight: 800; font-size: 15px; }
+.cc-couponlink { font-size: 12px; color: #666; text-decoration: underline; display: inline-block; margin: 2px 0 8px; }
+.cc-cardlabel { margin-top: 8px; }
+.cc-card { padding: 11px 10px; border: 1.5px solid #d9d9d9; border-radius: 9px; background: #fff; min-height: 44px; }
+.cc-err { margin-top: 8px; padding: 8px 10px; background: #fdecea; color: #b3261e; border-radius: 8px; font-size: 13px; }
+.cc-pay { display: block; width: 100%; margin-top: 12px; padding: 13px; font: inherit; font-size: 16px; font-weight: 800; color: #fff; background: #f44336; border: 0; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 16px rgba(244,67,54,.3); }
+.cc-pay:hover { background: #d32f2f; } .cc-pay:disabled { opacity: .7; cursor: wait; }
+.cc-fine { display: block; margin-top: 8px; font-size: 11px; color: #777; line-height: 1.45; } .cc-fine a { color: #777; }
+.cc-done { background: #f0faf2; border-color: #bfe5c8; } .cc-done b { font-size: 15px; } .cc-done p { margin: 6px 0 0; color: #333; }
+@media (max-width: 420px) { .cc-grid { grid-template-columns: 1fr; } }

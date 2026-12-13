@@ -4,6 +4,7 @@
 // - POST /api/chat → Chuy, the Workers AI chatbot (worker/chat.ts); POST /api/chat/transcript → final transcript on page leave
 import { type Env, type ExecutionContext, esc, json, sendEmail } from './email';
 import { handleChat, handleTranscript } from './chat';
+import { handleCheckoutConfig, handleCheckoutIntent, handleCheckoutSubmit } from './checkout';
 
 const CANONICAL_HOST = 'elpasotrafficticket.com';
 async function readForm(req: Request) {
@@ -67,6 +68,9 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/api/chat') return handleChat(req, env, ctx);
     if (url.pathname === '/api/chat/transcript') return handleTranscript(req, env, ctx);
+    if (url.pathname === '/api/chat/checkout/config') return handleCheckoutConfig();
+    if (url.pathname === '/api/chat/checkout/intent' && req.method === 'POST') return handleCheckoutIntent(req);
+    if (url.pathname === '/api/chat/checkout/submit' && req.method === 'POST') return handleCheckoutSubmit(req, env, ctx);
     if (url.pathname === '/api/lookup') return handleLookup(req, env);
     if (url.pathname === '/api/contact') return handleContact(req, env);
     if (url.hostname === `www.${CANONICAL_HOST}` || (url.hostname === CANONICAL_HOST && url.protocol === 'http:')) {
