@@ -4,7 +4,7 @@
 // Lead flow: every turn (until a lead is emailed) a small model extracts name / email / phone / matter from the user's messages.
 // As soon as we have a name plus a phone or email, the lead + transcript is emailed through Cloudflare Email Sending, same path as the forms.
 import { type Env, type ExecutionContext, json, sendEmail } from './email';
-import { courtLookup, lookupLine, type Lookup } from './courtcheck';
+import { courtLookup, lookupLine, lookupReply, type Lookup } from './courtcheck';
 import { COURTS, EXTRA_ADDON, WARRANT_ADDON, CDL_ADDON, MAX_TICKETS, MAX_EXTRA_CITATIONS, usd, court, ticketPrice, type CourtId } from '../src/data/pricing';
 import { HUBS, SERVICES } from '../src/data/services';
 import { SITE } from '../src/data/site';
@@ -313,9 +313,11 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
 
   // 1b) Live court lookup — once, when the visitor has given name + DOB in a lookup-type conversation (no ticket in hand / warrant worry).
   const wantsLookup = /\[\[LOOKUP\]\]|look (you|them|it) up|court checker|date of birth/i.test(messages.filter((m) => m.role === 'assistant').map((m) => m.content).join('\n')) || /warrant|don't have (the|my) (ticket|citation)|no paperwork|lost (the|my) ticket/i.test(messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n'));
+  let freshLookup = false;
   if (!lookup && !lookupTried && wantsLookup && lead.name && lead.dob && env.COURTCHECK_KEY) {
     lookupTried = true;
     lookup = await courtLookup(env.COURTCHECK_KEY, lead.name, lead.dob);
+    freshLookup = true;
     if (!lookup.ok) console.error('court lookup failed', lookup.error);
     if (sent) ctx.waitUntil(emailLead(env, lead, messages, page, ip, lookup.ok ? `Chuy LOOKUP RESULT — ${lookup.open} open / ${lookup.with_warrant} warrant(s)` : 'Chuy lookup — checker unavailable'));
   }
@@ -328,7 +330,10 @@ export async function handleChat(req: Request, env: Env, ctx: ExecutionContext):
   if (lookup?.ok && lookup.open > 0) q = { ...q, court: 'el-paso-municipal', tickets: Math.min(MAX_TICKETS, lookup.open), extras: 0, warrant: lookup.with_warrant > 0 };
   const quote = lookup?.ok && lookup.open > 0 ? quoteLineFromLookup(lookup, q.cdl) : quoteLine(q); const quoteTot = lookup?.ok && lookup.open > 0 ? lookupTotal(lookup, q.cdl) : quoteTotal(q);
   const lkLine = lookupLine(lookup);
-  try {
+  const firstName = (lead.name || '').trim().split(/\s+/)[0] || '';
+  const fresh = freshLookup && lookup ? lookupReply(lookup, firstName, quoteTot) : '';
+  if (fresh) fallbackText = fresh;
+  else try {
     const r = await env.AI.run(CHAT_MODEL, { messages: [{ role: 'system', content: `${SYSTEM}\n\n${lkLine ? lkLine + '\n\n' : ''}${quote}` }, ...messages], stream: true, max_tokens: 380, temperature: 0.3 });
     if (r instanceof ReadableStream) aiStream = r; else fallbackText = r?.response ?? '';
   } catch (e) {
