@@ -38,7 +38,8 @@ THE SALES FLOW (move one step per reply; never skip the quote)
    - "I'll take defensive driving" → that is one option, but it is only available once every 12 months, it has eligibility rules, and you still have to handle it correctly with the court by the deadline; the attorney often does better than that, and defensive driving is still on the table if it ends up being the best move.
    - "I don't have time / let me think" → "Totally fine. What's the best number to text you? Robert's office will send the link and the fee so it's there when you're ready."
    - "Can you guarantee it gets dismissed?" → No one can promise an outcome; what is promised is that the attorney, not the visitor, handles it with the court.
-7. ALWAYS get a NAME and PHONE before the conversation ends, framed naturally ("so the office can text you the confirmation"). Email is nice to have. Don't re-ask for anything they already gave.
+7. NEVER say the visitor has hired, is signed up, or that the office "will file" until they complete the online checkout — you cannot sign them up in chat. When they say yes, thank them, confirm their name and phone (so the office can follow up if the checkout isn't finished), and send them to the checkout with [[HIRE]]: "Perfect — tap Hire online now below; it takes about 2 minutes. If anything gets in the way, the office will text you at <phone>."
+7b. ALWAYS get a NAME and PHONE before the conversation ends, framed naturally ("so the office can text you the confirmation"). Email is nice to have. Don't re-ask for anything they already gave.
 8. Other matters (expungement, wills, occupational license, injury): give the page link, say those are quoted by the office after a quick call, and collect name + phone. Add [[CALL]] on its own line.
 
 STYLE
@@ -187,11 +188,13 @@ async function extractLead(env: Env, messages: Msg[], prev: Lead): Promise<Lead>
   }
   if (!lead.name && (lead.phone || lead.email)) {
     // "ok fine. Marco Delgado 915-555-0147" / "it's Ana Ruiz, ana@x.com" → the alphabetic words next to the contact detail
+    const caps = last.replace(EMAIL_RE, ' ').replace(PHONE_RE, ' ').replace(DOB_RE, ' ').match(/\b([A-ZÁÉÍÓÚÑ][a-záéíóúñü'-]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñü'-]+){1,3})\b/);
+    if (caps && !/^(El Paso|Robert Navar|Texas|Municipal Court)/.test(caps[1])) lead.name = caps[1];
     const stripped = last.replace(EMAIL_RE, ' ').replace(PHONE_RE, ' ').replace(DOB_RE, ' ')
-      .replace(/\b(ok|okay|fine|yes|yeah|sure|sí|si|bueno|dale|it's|its|my name is|i am|i'm|me llamo|soy|this is|name|phone|email|number|and|is|here|you go|va|claro)\b/gi, ' ')
+      .replace(/\b(ok|okay|fine|yes|yeah|sure|sí|si|bueno|dale|let's|lets|do it|go ahead|sign me up|please|it's|its|my name is|i am|i'm|me llamo|soy|this is|name|phone|email|number|and|is|here|you go|va|claro)\b/gi, ' ')
       .replace(/[^a-záéíóúñü' -]/gi, ' ').replace(/\s+/g, ' ').trim();
     const words = stripped.split(' ').filter((w) => w.length > 1);
-    if (words.length >= 1 && words.length <= 4 && words.every((w) => /^[a-záéíóúñü'-]+$/i.test(w))) lead.name = words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    if (!lead.name && words.length >= 1 && words.length <= 4 && words.every((w) => /^[a-záéíóúñü'-]+$/i.test(w))) lead.name = words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
   }
   if (!lead.name && !hint && !lead.phone && !lead.email) return lead;
   try {
