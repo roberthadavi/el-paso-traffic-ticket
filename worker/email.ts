@@ -23,7 +23,9 @@ export async function sendEmail(env: Env, subject: string, rows: [string, string
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111"><h2 style="margin:0 0 12px">${esc(subject)}</h2><table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="color:#666;padding-right:14px;vertical-align:top"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>${message ? `<h3 style="margin:18px 0 6px">Message</h3><p style="white-space:pre-wrap;background:#f6f6f6;padding:12px;border-radius:6px">${esc(message)}</p>` : ''}</div>`;
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + (message ? `\n\nMessage:\n${message}` : '');
   try {
-    const r = await env.EMAIL.send({ to: env.LEAD_TO_EMAIL || DEFAULT_TO, from: { email: env.LEAD_FROM_EMAIL || DEFAULT_FROM, name: env.LEAD_FROM_NAME || 'El Paso Traffic Ticket Firm' }, subject, html, text });
+    // Reply-To: the visitor when they gave an email (so the office answers them directly), otherwise the help inbox.
+    const reply = replyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo) ? replyTo : (env.LEAD_TO_EMAIL || DEFAULT_TO);
+    const r = await env.EMAIL.send({ to: env.LEAD_TO_EMAIL || DEFAULT_TO, from: { email: env.LEAD_FROM_EMAIL || DEFAULT_FROM, name: env.LEAD_FROM_NAME || 'El Paso Traffic Ticket Firm' }, replyTo: reply, subject, html, text } as any);
     console.log('email sent', r?.messageId, subject);
     return true;
   } catch (e) {
