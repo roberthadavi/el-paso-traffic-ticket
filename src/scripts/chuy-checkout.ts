@@ -106,7 +106,7 @@ export function renderCheckout(host: HTMLElement, opts: { lead: Lead; quote: Quo
     readTickets();
     $('addrblock').hidden = !needsAddr();
     const lines: string[] = [];
-    tickets.forEach((t, i) => { const b = PRICE[t.court]; if (!b) return; lines.push(`${tickets.length > 1 ? `Ticket ${i + 1} · ` : ''}${COURT_LABEL[t.court]}${t.ticket_number ? ` #${esc(t.ticket_number)}` : ''} <i>${usd(b)}</i>`); if (t.extras) lines.push(`&nbsp;&nbsp;${t.extras} extra violation${t.extras > 1 ? 's' : ''} <i>${usd(t.extras * EXTRA)}</i>`); if (t.warrant) lines.push(`&nbsp;&nbsp;Warrant add-on <i>${usd(WARRANT)}</i>`); if (t.cdl) lines.push(`&nbsp;&nbsp;CDL add-on <i>${usd(CDL)}</i>`); });
+    tickets.forEach((t, i) => { const b = PRICE[t.court]; if (!b) return; lines.push(`${tickets.length > 1 ? `Ticket ${i + 1} · ` : ''}${t.ticket_number ? `<span style="white-space:nowrap">${esc(t.ticket_number)}</span> · ` : ''}${COURT_LABEL[t.court].replace(' Court', '')} <i>${usd(b)}</i>`); if (t.extras) lines.push(`&nbsp;&nbsp;${t.extras} extra violation${t.extras > 1 ? 's' : ''} <i>${usd(t.extras * EXTRA)}</i>`); if (t.warrant) lines.push(`&nbsp;&nbsp;Warrant add-on <i>${usd(WARRANT)}</i>`); if (t.cdl) lines.push(`&nbsp;&nbsp;CDL add-on <i>${usd(CDL)}</i>`); });
     $('sum').innerHTML = lines.map((l) => `<div>${l}</div>`).join('') + `<div class="cc-total">Total <i>${usd(total())}</i></div>`;
     const ok = tickets.length && tickets.every((t) => PRICE[t.court]);
     $<HTMLButtonElement>('pay').textContent = ok ? `Pay ${usd(total())} & open my case` : 'Select the court for each ticket';
