@@ -5,7 +5,7 @@ Usage:
   python3 scripts/photo-meta.py import SRC DEST_NAME   # resize to <=1800px, strip, save to public/images/office/
   python3 scripts/photo-meta.py tag                     # (re)write EXIF GPS + XMP on all photos in public/images/{staff,office}
 
-Metadata source of truth: src/data/photos.json (alt/description per file). Coordinates from site.ts geo.
+Metadata source of truth: src/data/photos.json (title/description per file; optional lat/lng/location per photo, else the office).
 """
 import glob, json, os, sys
 from fractions import Fraction
@@ -13,11 +13,11 @@ from PIL import Image, ImageOps
 import piexif
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LAT, LNG = 31.7454033, -106.2880743
+OFFICE_LAT, OFFICE_LNG = 31.7454033, -106.2880743
 CREDIT = 'El Paso Traffic Ticket Firm'
 CREATOR = 'Law Office of Robert Andrew Navar Esq.'
 CITY, STATE, COUNTRY, CC = 'El Paso', 'Texas', 'United States', 'US'
-LOCATION = 'The Mission, 11860 Vista Del Sol Dr. #119, El Paso, TX 79936'
+OFFICE_LOCATION = 'The Mission, 11860 Vista Del Sol Dr. #119, El Paso, TX 79936'
 META = json.load(open(os.path.join(ROOT, 'src/data/photos.json')))
 
 
@@ -26,7 +26,9 @@ def dms(v):
     return ((d, 1), (m, 1), (s.numerator, s.denominator))
 
 
-def xmp(desc, title, stock=False):
+def xmp(desc, title, stock=False, m=None):
+    m = m or {}
+    LAT, LNG, LOCATION = m.get('lat', OFFICE_LAT), m.get('lng', OFFICE_LNG), m.get('location', OFFICE_LOCATION)
     e = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
     loc = '' if stock else f'''<photoshop:City>{CITY}</photoshop:City><photoshop:State>{STATE}</photoshop:State><photoshop:Country>{COUNTRY}</photoshop:Country>
 <Iptc4xmpCore:Location>{e(LOCATION)}</Iptc4xmpCore:Location><Iptc4xmpCore:CountryCode>{CC}</Iptc4xmpCore:CountryCode>
@@ -48,7 +50,9 @@ def xmp(desc, title, stock=False):
 </rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'''.encode('utf-8')
 
 
-def exif_bytes(desc, stock=False):
+def exif_bytes(desc, stock=False, m=None):
+    m = m or {}
+    LAT, LNG = m.get('lat', OFFICE_LAT), m.get('lng', OFFICE_LNG)
     zeroth = {
         piexif.ImageIFD.ImageDescription: desc.encode('utf-8'),
         piexif.ImageIFD.Copyright: (b'Licensed stock photo - El Paso Traffic Ticket Firm' if stock else f'© {CREDIT}'.encode('utf-8')),
@@ -68,7 +72,7 @@ def exif_bytes(desc, stock=False):
 
 def save(im, path, m):
     stock = bool(m.get('stock'))
-    im.save(path, 'JPEG', quality=82, optimize=True, progressive=True, exif=exif_bytes(m['description'], stock), xmp=xmp(m['description'], m['title'], stock))
+    im.save(path, 'JPEG', quality=82, optimize=True, progressive=True, exif=exif_bytes(m['description'], stock, m), xmp=xmp(m['description'], m['title'], stock, m))
 
 
 def tag_all():

@@ -10,6 +10,8 @@ const STOCK_DIMS: Record<string, { width: number; height: number }> = { 'traffic
 export function photoDims(src: string): { width: number; height: number } {
   const name = src.split('/').pop() || '';
   if (STOCK_DIMS[name]) return STOCK_DIMS[name];
+  const m = (META as Record<string, { width?: number; height?: number }>)[name];
+  if (m?.width && m?.height) return { width: m.width, height: m.height };
   return PORTRAIT.has(name) ? { width: 1018, height: 1800 } : { width: 1800, height: 1018 };
 }
 
@@ -23,8 +25,11 @@ export const PLACE = {
 /** schema.org ImageObject for a site photo; `alt` is the page-specific caption, falls back to the file's description. */
 export function imageObject(src: string, alt?: string) {
   const name = src.split('/').pop() || '';
-  const m = (META as Record<string, { title: string; description: string; stock?: boolean }>)[name];
+  const m = (META as Record<string, { title: string; description: string; stock?: boolean; lat?: number; lng?: number; location?: string }>)[name];
   const stock = !!m?.stock;
+  const place = m?.lat && m?.lng
+    ? { '@type': 'Place', name: m.location || 'El Paso, TX', address: { '@type': 'PostalAddress', addressLocality: 'El Paso', addressRegion: 'TX', addressCountry: 'US' }, geo: { '@type': 'GeoCoordinates', latitude: m.lat, longitude: m.lng } }
+    : PLACE;
   const { width, height } = photoDims(src);
   return {
     '@type': 'ImageObject',
@@ -40,7 +45,7 @@ export function imageObject(src: string, alt?: string) {
     ...(stock
       ? { creditText: 'Licensed stock photo' }
       : {
-          contentLocation: PLACE,
+          contentLocation: place,
           creditText: 'El Paso Traffic Ticket Firm',
           creator: { '@type': 'Organization', name: SITE.legalName },
           copyrightNotice: '© El Paso Traffic Ticket Firm',

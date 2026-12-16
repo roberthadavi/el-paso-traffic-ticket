@@ -64,5 +64,203 @@
     "stock": true,
     "title": "Police arrest at a nighttime traffic stop — how an old El Paso traffic warrant surfaces",
     "description": "Police officers arresting a driver at a nighttime traffic stop — how an old El Paso traffic warrant usually surfaces. Licensed stock photo."
+  },
+  "el-paso-municipal-court-810-e-overland-exterior.jpg": {
+    "title": "El Paso Municipal Court, 810 E. Overland Ave., El Paso, TX",
+    "description": "Exterior of the City of El Paso Municipal Courts building at 810 E. Overland Ave. in downtown El Paso, Texas, with El Paso Police units parked out front — where most El Paso traffic tickets and Class C warrants are handled.",
+    "location": "El Paso Municipal Court, 810 E. Overland Ave., El Paso, TX 79901",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.758822,
+    "lng": -106.481019
+  },
+  "el-paso-municipal-courts-entrance-sign.jpg": {
+    "title": "City of El Paso Municipal Courts entrance, 810 E. Overland Ave.",
+    "description": "Front entrance and “City of El Paso Municipal Courts” sign at 810 E. Overland Ave., downtown El Paso, Texas.",
+    "location": "El Paso Municipal Court, 810 E. Overland Ave., El Paso, TX 79901",
+    "width": 1800,
+    "height": 1392,
+    "lat": 31.758836,
+    "lng": -106.481033
+  },
+  "el-paso-county-courthouse-500-e-san-antonio.jpg": {
+    "title": "Enrique Moreno El Paso County Courthouse, 500 E. San Antonio Ave.",
+    "description": "Main entrance of the Enrique Moreno County Courthouse at 500 E. San Antonio Ave., downtown El Paso, Texas — home of the El Paso County courts that hear expunctions, nondisclosures, occupational licenses and probate.",
+    "location": "El Paso County Courthouse, 500 E. San Antonio Ave., El Paso, TX 79901",
+    "width": 1800,
+    "height": 1188,
+    "lat": 31.758764,
+    "lng": -106.484322
+  },
+  "el-paso-county-courthouse-myrtle-ave-downtown.jpg": {
+    "title": "El Paso County Courthouse from Myrtle Ave., downtown El Paso",
+    "description": "The El Paso County Courthouse tower seen from the Myrtle Ave. traffic signal in downtown El Paso, Texas.",
+    "location": "Myrtle Ave. & Campbell St., El Paso, TX 79901",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.759336,
+    "lng": -106.484878
+  },
+  "el-paso-county-detention-facility-sign-downtown.jpg": {
+    "title": "El Paso County Detention Facility sign, downtown El Paso",
+    "description": "Sign for the El Paso County Detention Facility (the downtown county jail) at 601 E. Overland Ave., El Paso, Texas — where people arrested on traffic warrants are booked.",
+    "location": "El Paso County Detention Facility, 601 E. Overland Ave., El Paso, TX 79901",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.758933,
+    "lng": -106.483636
+  },
+  "el-paso-county-justice-of-the-peace-precinct-4-building.jpg": {
+    "title": "El Paso County Justice of the Peace Precinct 4, Eastside Annex",
+    "description": "Entrance of the El Paso County Justice of the Peace Precinct 4 court at the Eastside Annex, 2350 George Dieter Dr., El Paso, Texas.",
+    "location": "El Paso County Eastside Annex, 2350 George Dieter Dr., El Paso, TX 79936",
+    "width": 1800,
+    "height": 1392,
+    "lat": 31.77655,
+    "lng": -106.303192
+  },
+  "el-paso-county-justice-of-the-peace-precinct-4-sign.jpg": {
+    "title": "Justice of the Peace Precinct 4 sign, 2350 George Dieter Dr.",
+    "description": "“Justice of the Peace Precinct 4” sign on the El Paso County Eastside Annex, 2350 George Dieter Dr., El Paso, Texas.",
+    "location": "El Paso County Eastside Annex, 2350 George Dieter Dr., El Paso, TX 79936",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.776553,
+    "lng": -106.303183
+  },
+  "el-paso-county-eastside-annex-2350-george-dieter-sign.jpg": {
+    "title": "El Paso County Eastside Annex sign — JP Pct. 4, Constable, Adult Probation",
+    "description": "Monument sign for the Eastside Annex, County of El Paso, 2350 George Dieter Dr., El Paso, Texas, listing Justice of the Peace Pct. 4, Constable Pct. 4 and Adult Probation.",
+    "location": "El Paso County Eastside Annex, 2350 George Dieter Dr., El Paso, TX 79936",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.776306,
+    "lng": -106.303367
+  },
+  "el-paso-county-sheriff-patrol-suv.jpg": {
+    "title": "El Paso County Sheriff patrol unit, downtown El Paso",
+    "description": "An El Paso County Sheriff’s Office patrol SUV parked in downtown El Paso, Texas. Sheriff’s deputies and DPS troopers write the tickets heard in El Paso County Justice of the Peace courts.",
+    "location": "Downtown El Paso, TX 79901",
+    "width": 1800,
+    "height": 1201,
+    "lat": 31.765519,
+    "lng": -106.487464
+  },
+  "el-paso-police-crash-response-east-el-paso.jpg": {
+    "title": "El Paso Police responding to a crash on the East side",
+    "description": "An El Paso Police unit at the scene of a single-vehicle crash into a guardrail in East El Paso, Texas (license plate and bystander blurred).",
+    "location": "East El Paso, TX 79935",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.769031,
+    "lng": -106.32525
+  },
+  "commercial-truck-i-10-port-of-entry-anthony-north-of-el-paso.jpg": {
+    "title": "Commercial truck at the I-10 port of entry at Anthony, north of El Paso",
+    "description": "A semi truck passing the Interstate 10 port of entry inspection station at Anthony, on the New Mexico–Texas line just north of El Paso — the corridor where CDL and DOT violations are written.",
+    "location": "I-10 Port of Entry, Anthony (El Paso–Las Cruces corridor)",
+    "width": 1800,
+    "height": 1350,
+    "lat": 32.064525,
+    "lng": -106.6063
+  },
+  "i-10-port-of-entry-inspection-station-anthony-north-of-el-paso.jpg": {
+    "title": "I-10 port of entry inspection station at Anthony, north of El Paso",
+    "description": "The Interstate 10 commercial vehicle port of entry and inspection station at Anthony, on the New Mexico–Texas line north of El Paso.",
+    "location": "I-10 Port of Entry, Anthony (El Paso–Las Cruces corridor)",
+    "width": 1800,
+    "height": 1350,
+    "lat": 32.064525,
+    "lng": -106.606308
+  },
+  "i-10-west-interstate-signs-anthony-north-of-el-paso.jpg": {
+    "title": "Interstate 10 West signs at the Anthony interchange north of El Paso",
+    "description": "I-10 West interstate signs at the Anthony interchange on the El Paso–Las Cruces corridor, where DPS troopers patrol the far-west stretch of I-10.",
+    "location": "I-10 at Anthony, north of El Paso, TX",
+    "width": 1800,
+    "height": 1282,
+    "lat": 32.024903,
+    "lng": -106.588028
+  },
+  "downtown-el-paso-skyline-from-rim-road.jpg": {
+    "title": "Downtown El Paso skyline from Rim Road",
+    "description": "Downtown El Paso, Texas skyline and Interstate 10 seen from the Rim Road overlook near UTEP.",
+    "location": "Rim Road overlook, El Paso, TX 79902",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.774311,
+    "lng": -106.490769
+  },
+  "texas-ave-traffic-signal-downtown-el-paso.jpg": {
+    "title": "Texas Avenue traffic signal, downtown El Paso",
+    "description": "Traffic signal and one-way street at Texas Ave. in downtown El Paso, Texas, near the county courthouse.",
+    "location": "Texas Ave. & Mesa St., El Paso, TX 79901",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.759236,
+    "lng": -106.486136
+  },
+  "oregon-st-traffic-signal-near-utep-el-paso.jpg": {
+    "title": "Oregon St. traffic signal near UTEP, El Paso",
+    "description": "Red light at the 2600 block of Oregon St. near UTEP in West-Central El Paso, Texas.",
+    "location": "Oregon St. & Robinson Ave., El Paso, TX 79902",
+    "width": 1800,
+    "height": 1104,
+    "lat": 31.775569,
+    "lng": -106.503478
+  },
+  "stop-sign-wade-rd-w-h-burges-east-el-paso.jpg": {
+    "title": "Stop sign at Wade Rd. and W.H. Burges Dr., East El Paso",
+    "description": "Residential stop sign at Wade Rd. and W.H. Burges Dr. in East El Paso, Texas (79925).",
+    "location": "Wade Rd. & W.H. Burges Dr., El Paso, TX 79925",
+    "width": 1800,
+    "height": 1344,
+    "lat": 31.781222,
+    "lng": -106.367181
+  },
+  "montana-ave-airway-blvd-traffic-el-paso.jpg": {
+    "title": "Montana Ave. and Airway Blvd. traffic, El Paso",
+    "description": "Afternoon traffic stopped at the Montana Ave. and Airway Blvd. signal in East-Central El Paso, Texas (license plates blurred).",
+    "location": "Montana Ave. & Airway Blvd., El Paso, TX 79925",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.790269,
+    "lng": -106.395622
+  },
+  "coronado-high-school-el-paso-school-zone.jpg": {
+    "title": "Coronado High School, West El Paso",
+    "description": "Coronado High School on Champions Place in West El Paso, Texas — a school zone where speeding fines double.",
+    "location": "Coronado High School, 100 Champions Pl., El Paso, TX 79912",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.836675,
+    "lng": -106.54715
+  },
+  "hanks-high-school-east-el-paso-school-zone.jpg": {
+    "title": "J.M. Hanks High School, East El Paso",
+    "description": "J.M. Hanks High School on Pebble Hills Blvd. in East El Paso, Texas — a school zone where speeding fines double.",
+    "location": "J.M. Hanks High School, 2001 Lee Trevino Dr., El Paso, TX 79936",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.769044,
+    "lng": -106.319558
+  },
+  "eastwood-high-school-el-paso-school-zone.jpg": {
+    "title": "Eastwood High School, East El Paso",
+    "description": "Eastwood High School sign at 2430 McRae Blvd. in East El Paso, Texas — a school zone where speeding fines double.",
+    "location": "Eastwood High School, 2430 McRae Blvd., El Paso, TX 79925",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.773889,
+    "lng": -106.355636
+  },
+  "fort-bliss-buffalo-soldier-gate-sign-el-paso.jpg": {
+    "title": "Fort Bliss Buffalo Soldier Gate sign, El Paso",
+    "description": "U.S. Army Fort Bliss Buffalo Soldier Gate sign in El Paso, Texas — many soldiers and military families come to us with out-of-state plates, registration and license issues.",
+    "location": "Fort Bliss Buffalo Soldier Gate, El Paso, TX 79906",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.795769,
+    "lng": -106.405564
   }
 }
