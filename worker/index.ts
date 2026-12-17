@@ -37,6 +37,10 @@ async function handleContact(req: Request, env: Env) {
 }
 
 const REDIRECTS: Record<string, string> = {
+  // Dec 2026 Search Console 404s (old WordPress leftovers)
+  '/home': '/',
+  '/es': '/',
+  '/embed': '/',
   // Oct 2026 consolidation (duplicate / competing pages → the stronger page)
   '/hire-me': '/fight-my-ticket/',
   '/hire-us': '/fight-my-ticket/',
