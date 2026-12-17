@@ -262,5 +262,131 @@
     "height": 1350,
     "lat": 31.795769,
     "lng": -106.405564
+  },
+  "el-paso-traffic-ticket-firm-office-the-mission-vista-del-sol.jpg": {
+    "title": "El Paso Traffic Ticket Firm office at The Mission, 11860 Vista Del Sol Dr.",
+    "description": "The Mission Smart Business Center at 11860 Vista Del Sol Dr., Suite 119, East El Paso, Texas — home of the El Paso Traffic Ticket Firm.",
+    "location": "The Mission, 11860 Vista Del Sol Dr. #119, El Paso, TX 79936",
+    "width": 1800,
+    "height": 1752,
+    "lat": 31.745403,
+    "lng": -106.288074
+  },
+  "el-paso-traffic-ticket-firm-office-interior-suite-119.jpg": {
+    "title": "Inside the El Paso Traffic Ticket Firm office, Suite 119",
+    "description": "Entrance to the El Paso Traffic Ticket Firm office with the firm’s traffic tickets & warrants sign, 11860 Vista Del Sol Dr. Suite 119, El Paso, Texas.",
+    "location": "The Mission, 11860 Vista Del Sol Dr. #119, El Paso, TX 79936",
+    "width": 1177,
+    "height": 1800,
+    "lat": 31.745403,
+    "lng": -106.288074
+  },
+  "zaragoza-rd-red-light-east-el-paso.jpg": {
+    "title": "Red light on Zaragoza Rd., East El Paso",
+    "description": "Traffic signal on Zaragoza Rd. in East El Paso, Texas, a short drive from the Ysleta–Zaragoza international bridge.",
+    "location": "Zaragoza Rd., El Paso, TX 79936",
+    "width": 1800,
+    "height": 1272,
+    "lat": 31.7408,
+    "lng": -106.2851
+  },
+  "loop-375-montana-ave-exit-east-el-paso.jpg": {
+    "title": "Loop 375 at the US 62/180 Montana Ave. exit, East El Paso",
+    "description": "Loop 375 (César Chávez Border Highway / Purple Heart Memorial Highway) at Exit 33 for US 62/180 Montana Ave. in East El Paso, Texas — a stretch where DPS and EPPD write many speeding tickets.",
+    "location": "Loop 375 at Montana Ave., El Paso, TX 79938",
+    "width": 1800,
+    "height": 1728,
+    "lat": 31.7986,
+    "lng": -106.2895
+  },
+  "rio-vista-farm-historic-district-plaque-socorro-tx.jpg": {
+    "title": "Rio Vista Farm Historic District plaque, Socorro, TX",
+    "description": "National Register of Historic Places plaque at Rio Vista Farm, 800–901 Rio Vista Rd., Socorro, Texas, the historic site that houses the Socorro Municipal Court.",
+    "location": "Rio Vista Farm, Socorro, TX 79927",
+    "width": 1800,
+    "height": 1440,
+    "lat": 31.6601,
+    "lng": -106.2873
+  },
+  "socorro-municipal-court-courtroom-doors-rio-vista-farm.jpg": {
+    "title": "Socorro Municipal Court courtroom doors",
+    "description": "Courtroom doors at Socorro Municipal Court, 860 N. Rio Vista Rd., Socorro, Texas, with the check-in-at-the-window notice.",
+    "location": "Socorro Municipal Court, 860 N. Rio Vista Rd., Socorro, TX 79927",
+    "width": 1800,
+    "height": 1608,
+    "lat": 31.6601,
+    "lng": -106.2873
+  },
+  "socorro-municipal-court-860-n-rio-vista-rd-exterior.jpg": {
+    "title": "Socorro Municipal Court, 860 N. Rio Vista Rd., Socorro, TX",
+    "description": "Exterior of Socorro Municipal Court in the historic Rio Vista Farm buildings at 860 N. Rio Vista Rd., Socorro, Texas.",
+    "location": "Socorro Municipal Court, 860 N. Rio Vista Rd., Socorro, TX 79927",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.6601,
+    "lng": -106.2873
+  },
+  "horizon-city-municipal-court-15021-darrington-rd.jpg": {
+    "title": "Town of Horizon City Municipal Court, 15021 Darrington Rd.",
+    "description": "The Town of Horizon City Municipal Court building at 15021 Darrington Rd., Horizon City, Texas, next to City Hall.",
+    "location": "Horizon City Municipal Court, 15021 Darrington Rd., Horizon City, TX 79928",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.6937,
+    "lng": -106.2052
+  },
+  "horizon-city-municipal-court-entrance-darrington-rd.jpg": {
+    "title": "Horizon City Municipal Court entrance, Darrington Rd.",
+    "description": "Front entrance of the Town of Horizon City Municipal Court, 15021 Darrington Rd., Horizon City, Texas.",
+    "location": "Horizon City Municipal Court, 15021 Darrington Rd., Horizon City, TX 79928",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.6937,
+    "lng": -106.2052
+  },
+  "horizon-city-police-motorcycle-municipal-court.jpg": {
+    "title": "Horizon City Police motorcycle outside the municipal court",
+    "description": "A Horizon City Police Department traffic motorcycle parked outside the Town of Horizon City Municipal Court on Darrington Rd., Horizon City, Texas.",
+    "location": "Horizon City Municipal Court, 15021 Darrington Rd., Horizon City, TX 79928",
+    "width": 1800,
+    "height": 1440,
+    "lat": 31.6937,
+    "lng": -106.2052
+  },
+  "horizon-city-municipal-court-courtroom-bench.jpg": {
+    "title": "Horizon City Municipal Court courtroom",
+    "description": "Inside the Town of Horizon City Municipal Court courtroom on Darrington Rd., Horizon City, Texas — the judge’s bench with the Texas and U.S. flags.",
+    "location": "Horizon City Municipal Court, 15021 Darrington Rd., Horizon City, TX 79928",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.6937,
+    "lng": -106.2052
+  },
+  "horizon-city-municipal-complex-flag-plaza-darrington-rd.jpg": {
+    "title": "Flag plaza at the Horizon City municipal complex",
+    "description": "U.S. and Texas flags at the Town of Horizon City municipal court and police complex on Darrington Rd., Horizon City, Texas.",
+    "location": "Horizon City municipal complex, Darrington Rd., Horizon City, TX 79928",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.6937,
+    "lng": -106.2052
+  },
+  "town-of-horizon-police-department-darrington-rd.jpg": {
+    "title": "Town of Horizon Police Department, Darrington Rd.",
+    "description": "The Town of Horizon Police Department building on Darrington Rd., Horizon City, Texas — the agency that runs Horizon City’s traffic-warrant roundups.",
+    "location": "Horizon City Police Department, 15021 Darrington Rd., Horizon City, TX 79928",
+    "width": 1800,
+    "height": 1350,
+    "lat": 31.6937,
+    "lng": -106.2052
+  },
+  "eastlake-high-school-zone-speed-limit-15-sign-horizon-city.jpg": {
+    "title": "School zone speed limit 15 sign at Eastlake High School",
+    "description": "Speed Limit 15 when-flashing school zone sign in front of Eastlake High School, 13000 Emerald Pass, in the Horizon City / far East El Paso area, Texas.",
+    "location": "Eastlake High School, 13000 Emerald Pass, El Paso, TX 79928",
+    "width": 1800,
+    "height": 1215,
+    "lat": 31.6742,
+    "lng": -106.234
   }
 }
